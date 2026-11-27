@@ -21,8 +21,8 @@ import (
 	"ariga.io/atlas/sql/migrate"
 	atlaspostgres "ariga.io/atlas/sql/postgres"
 	_ "github.com/jackc/pgx/v5/stdlib"
-	"github.com/mokevnin/dbcleaner"
-	_ "github.com/mokevnin/dbcleaner/postgres"
+	"github.com/mokevnin/dbcleaner/v2"
+	"github.com/mokevnin/dbcleaner/v2/postgres"
 	"github.com/peterldowns/pgtestdb"
 	"github.com/peterldowns/pgtestdb/migrators/common"
 
@@ -88,7 +88,7 @@ func Run(m *testing.M) (code int) {
 
 	urlMu.Lock()
 	databaseURL = clone.URL()
-	cleaner = dbcleaner.New(databaseURL)
+	cleaner = dbcleaner.New(postgres.Dialect(), databaseURL)
 	template.conf, template.m = conf, mig
 	urlMu.Unlock()
 
