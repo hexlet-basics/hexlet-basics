@@ -11,7 +11,7 @@ import (
 	"strings"
 
 	"github.com/samber/oops"
-	"gopkg.in/yaml.v3"
+	"go.yaml.in/yaml/v4"
 
 	apispec "hexletbasics/api-spec"
 )

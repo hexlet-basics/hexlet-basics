@@ -128,7 +128,7 @@ func TestParseRejectsABrokenRepo(t *testing.T) {
 		}, "has no description"},
 		{"module description with unreadable yaml", func(t *testing.T, dir string) {
 			t.Helper()
-			write(t, filepath.Join(dir, "modules", "10-basics", "description.en.yml"), ": : :")
+			write(t, filepath.Join(dir, "modules", "10-basics", "description.en.yml"), "key: [unclosed")
 		}, "parse"},
 		{"lesson dir without order", func(t *testing.T, dir string) {
 			t.Helper()
@@ -156,7 +156,7 @@ func TestParseRejectsABrokenRepo(t *testing.T) {
 		}, "instructions"},
 		{"locale data with unreadable yaml", func(t *testing.T, dir string) {
 			t.Helper()
-			write(t, filepath.Join(lesson(dir), "en", "data.yml"), ": : :")
+			write(t, filepath.Join(lesson(dir), "en", "data.yml"), "key: [unclosed")
 		}, "parse"},
 	}
 	for _, tc := range tests {

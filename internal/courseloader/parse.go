@@ -34,7 +34,7 @@ import (
 	"strings"
 
 	"github.com/samber/oops"
-	"gopkg.in/yaml.v3"
+	"go.yaml.in/yaml/v4"
 )
 
 // Course is the fully parsed repository: the spec plus modules in build order,

@@ -16,7 +16,7 @@ import (
 
 	"github.com/lib/pq"
 	"github.com/samber/lo"
-	"gopkg.in/yaml.v3"
+	"go.yaml.in/yaml/v4"
 
 	"hexletbasics/ent"
 	"hexletbasics/internal/api"

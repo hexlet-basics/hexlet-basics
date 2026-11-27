@@ -18,7 +18,7 @@ import (
 	"github.com/yuin/goldmark"
 	"github.com/yuin/goldmark/ast"
 	"github.com/yuin/goldmark/text"
-	"gopkg.in/yaml.v3"
+	"go.yaml.in/yaml/v4"
 
 	"hexletbasics/ent"
 	"hexletbasics/ent/courselesson"
