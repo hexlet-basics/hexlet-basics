@@ -30,6 +30,12 @@ ingress:
     - host: "code-basics.com"
       full: true
 
+# Режим обслуживания: true отдаёт 503 со страницей /system/maintenance.html на web и web-check.
+# Переключается без пересборки образа и без рестарта подов:
+#   helm secrets upgrade codebasics k8s/app-chart ... --set maintenance.enabled=true
+maintenance:
+  enabled: false
+
 # sentry настраивает регистрацию деплоя (см. notify.job.yaml).
 sentry:
   image: getsentry/sentry-cli:2

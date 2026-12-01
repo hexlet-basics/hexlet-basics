@@ -1,0 +1,16 @@
+---
+
+# Файл maintenance_on монтируется в nginx-контейнеры web и web-check, по нему nginx отдаёт 503.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: "{{ .Release.Name }}-maintenance"
+  namespace: "{{ .Release.Namespace }}"
+  labels:
+    {{- include "codebasics.labels" . | nindent 4 }}
+{{- if .Values.maintenance.enabled }}
+data:
+  maintenance_on: ""
+{{- else }}
+data: {}
+{{- end }}

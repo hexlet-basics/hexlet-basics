@@ -54,6 +54,9 @@ spec:
                       - web
 
       {{- include "codebasics.appVolumes" . | nindent 6 }}
+        - name: maintenance
+          configMap:
+            name: "{{ .Release.Name }}-maintenance"
 
       # NOTE: по умолчанию, если контейнеры не завершили свою работу за 30с, они будут завершены принудительно
       # увеличиваем время ожидания с дефолтных 30с на 45с, так как дефолтного времени может уже быть недостаточно
@@ -91,6 +94,11 @@ spec:
               cpu: 15m
             limits:
               memory: '128Mi'
+
+          volumeMounts:
+            - name: maintenance
+              mountPath: /var/www/code-basics/shared/operational
+              readOnly: true
 
           # NOTE: перед закрытием контейнера ждём ответы для открытых соединений
           # все запросы которые с длительностью более 10с, получат ответы 503
