@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.4-main2.4](https://github.com/hexlet-basics/hexlet-basics/compare/hexlet_basics-v0.1.4-main2.3...hexlet_basics-v0.1.4-main2.4) (2026-12-02)
+
+
+### Miscellaneous
+
+* **infra:** move production back to Yandex Cloud RU ([180ca9a](https://github.com/hexlet-basics/hexlet-basics/commit/180ca9a50cd59f0d3f10e8a079c93a5e75fc23bd))
+* **infra:** serve www and ru subdomains with a wildcard certificate ([fd797f2](https://github.com/hexlet-basics/hexlet-basics/commit/fd797f2a1a5035b67f685f4fcf019d4b7f1683aa))
+
 ## [0.1.4-main2.3](https://github.com/hexlet-basics/hexlet-basics/compare/hexlet_basics-v0.1.4-main2.2...hexlet_basics-v0.1.4-main2.3) (2026-12-01)
 
 
