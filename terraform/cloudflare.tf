@@ -60,7 +60,7 @@ resource "cloudflare_dns_record" "main_1" {
   name    = local.data.terraform.domain
   content = local.data.terraform.k8s_data.ip
   type    = "A"
-  proxied = true
+  proxied = false
   ttl     = 1
 }
 
@@ -78,17 +78,7 @@ resource "cloudflare_dns_record" "www" {
   name    = "www.${local.data.terraform.domain}"
   content = local.data.terraform.domain
   type    = "CNAME"
-  proxied = true
-  ttl     = 1
-}
-
-# NOTE: не работает так как сертификат не покрывает поддомен 4-го уровня
-resource "cloudflare_dns_record" "www_ru" {
-  zone_id = cloudflare_zone.hexlet_basics_zone.id
-  name    = "www.ru.${local.data.terraform.domain}"
-  content = "ru.${local.data.terraform.domain}"
-  type    = "CNAME"
-  proxied = true
+  proxied = false
   ttl     = 1
 }
 
@@ -199,7 +189,7 @@ resource "cloudflare_dns_record" "facebook_domain_verification" {
 resource "cloudflare_dns_record" "code_basics_com_cert_validation" {
   zone_id = cloudflare_zone.hexlet_basics_zone.id
   name    = "_acme-challenge.${local.data.terraform.domain}"
-  content = "fpq6ftms169ko2q2098s.cm.yandexcloud.net"
+  content = "fpqp445bfu59h1csv6nu.cm.yandexcloud.net"
   type    = "CNAME"
   proxied = false
   ttl     = 1

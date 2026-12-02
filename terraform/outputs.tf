@@ -21,3 +21,7 @@ output "ingress_ipv4" {
 output "cert_code_basics_com_name" {
   value = "yc-certmgr-cert-id-${yandex_cm_certificate.code_basics_com.id}"
 }
+
+output "cert_code_basics_com_challenges" {
+  value = yandex_cm_certificate.code_basics_com.challenges
+}

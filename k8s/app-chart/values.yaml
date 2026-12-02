@@ -16,9 +16,10 @@ ingress:
   groupName: "codebasics-ingress-group"
   upgradeTypes: "websocket"
   # TLS-сертификат в YC Certificate Manager (secretName вида yc-certmgr-cert-id-...).
-  tlsSecret: "yc-certmgr-cert-id-fpq6ftms169ko2q2098s"
+  tlsSecret: "yc-certmgr-cert-id-fpqp445bfu59h1csv6nu"
   tlsHosts:
     - "code-basics.com"
+    - "*.code-basics.com"
   # hosts: full=true рендерит роуты API уроков (→ web-check) + / (→ web);
   # full=false — только / (→ web). code-basics.com дублирует *.code-basics.com
   # намеренно: без отдельной записи YC ALB не создаёт TLS-роут (см. ingress.yaml).
