@@ -199,7 +199,7 @@ resource "cloudflare_dns_record" "facebook_domain_verification" {
 resource "cloudflare_dns_record" "code_basics_com_cert_validation" {
   zone_id = cloudflare_zone.hexlet_basics_zone.id
   name    = "_acme-challenge.${local.data.terraform.domain}"
-  content = "bdckon2fk7jnkndmdqe5.cm.yacloudkz.tech"
+  content = "fpq6ftms169ko2q2098s.cm.yandexcloud.net"
   type    = "CNAME"
   proxied = false
   ttl     = 1
