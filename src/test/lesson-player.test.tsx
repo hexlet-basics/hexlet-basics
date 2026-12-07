@@ -926,6 +926,8 @@ describe("lesson player", () => {
 
     // How long is left of the wait, so a stuck learner knows whether to keep at it.
     await expect.element(page.getByText(/^\d\d:\d\d$/u)).toBeVisible();
+    // And the clock runs: the twenty minutes count down from the moment it shows.
+    await expect.element(page.getByText("19:59"), { timeout: 5000 }).toBeVisible();
     await expect
       .element(page.getByText("let greeting = 'hello'; // the author's answer"))
       .not.toBeInTheDocument();

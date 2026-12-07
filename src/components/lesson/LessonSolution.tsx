@@ -1,7 +1,7 @@
 import { CodeHighlight } from "@mantine/code-highlight";
 import { Alert, Button, Center, Image, Stack, Text, Title } from "@mantine/core";
-import { useInterval } from "@mantine/hooks";
-import { useRef, useState } from "react";
+import { useCountdown } from "@mantine/hooks";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import waitingClock from "@/assets/waiting_clock.webp";
 import { getEditorSettings } from "@/lib/editor-languages";
@@ -72,22 +72,12 @@ export default function LessonSolution({
 // (issue #742).
 function SolutionWait({ onReveal }: { onReveal: () => void }): ReactElement {
   const { t } = useTranslation();
-  // Set by the first tick, which runs when the component mounts.
-  const expiresAt = useRef(0);
-  const [remaining, setRemaining] = useState(waitingTime);
-  useInterval(
-    () => {
-      if (expiresAt.current === 0) {
-        expiresAt.current = Date.now() + waitingTime;
-      }
-      setRemaining(Math.max(0, expiresAt.current - Date.now()));
-    },
-    MS_PER_SECOND,
-    { autoInvoke: true },
-  );
+  // The server render shows the full wait; the countdown starts when the
+  // component mounts, so the clock starts over on every page load.
+  const { count } = useCountdown({ autoStart: true, countStart: waitingTime });
 
-  if (remaining > 0) {
-    const seconds = Math.ceil(remaining / MS_PER_SECOND);
+  if (count > 0) {
+    const seconds = Math.ceil(count / MS_PER_SECOND);
     const clock = `${String(Math.floor(seconds / SECONDS_PER_MINUTE)).padStart(2, "0")}:${String(seconds % SECONDS_PER_MINUTE).padStart(2, "0")}`;
 
     return (
