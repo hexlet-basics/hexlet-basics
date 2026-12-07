@@ -73,40 +73,51 @@ function serveHome(): void {
 describe("home", () => {
   it("greets a visitor with the hero and the course grid, each course linking to its page", async () => {
     expect.hasAssertions();
+
     serveHome();
 
     await renderRoute(homeRoute, { initialPath: "/", path: "/{-$locale}/" });
 
     const heading = page.getByRole("heading", { level: 1 });
+
     await expect.element(heading).toBeVisible();
 
     const main = page.getByRole("main");
     const javascript = main.getByRole("link", { name: /JavaScript/u }).first();
+
     await expect.element(javascript).toHaveAttribute("href", "/languages/javascript");
+
     const python = main.getByRole("link", { name: /Python/u }).first();
+
     await expect.element(python).toHaveAttribute("href", "/languages/python");
   }, 60_000);
 
   it("shows the latest blog posts and the registration form to a visitor", async () => {
     expect.hasAssertions();
+
     serveHome();
 
     await renderRoute(homeRoute, { initialPath: "/", path: "/{-$locale}/" });
 
     const post = page.getByRole("link", { name: /Hello world/u });
+
     await expect.element(post.first()).toHaveAttribute("href", "/blog_posts/hello-world");
+
     const email = page.getByRole("textbox", { name: /Email/u });
+
     await expect.element(email.first()).toBeVisible();
   }, 60_000);
 
   it("answers a page that cannot be loaded with the server error page", async () => {
     expect.hasAssertions();
+
     serveHome();
     worker.use(http.get("*/languages", () => HttpResponse.json({ status: 500 }, { status: 500 })));
 
     await renderRoute(homeRoute, { initialPath: "/", path: "/{-$locale}/" });
 
     const failure = page.getByRole("heading", { name: "Server Error" });
+
     await expect.element(failure).toBeVisible();
   }, 60_000);
 });

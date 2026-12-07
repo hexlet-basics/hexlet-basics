@@ -56,6 +56,7 @@ function openPage(
 describe("connected apps", () => {
   it("a guest is sent to sign in first", async () => {
     expect.hasAssertions();
+
     const { result } = openPage([], null);
     const { router } = await result;
 
@@ -64,6 +65,7 @@ describe("connected apps", () => {
 
   it("each app shows its name, what it may do and, for a document client, its host", async () => {
     expect.hasAssertions();
+
     await openPage([claude, documentApp]).result;
 
     await expect.element(page.getByText("Claude Code")).toBeVisible();
@@ -78,6 +80,7 @@ describe("connected apps", () => {
 
   it("without apps the page says so", async () => {
     expect.hasAssertions();
+
     await openPage([]).result;
 
     await expect.element(page.getByText("You have not connected any applications.")).toBeVisible();
@@ -85,6 +88,7 @@ describe("connected apps", () => {
 
   it("disconnecting asks first, and only a yes revokes the app and refreshes the list", async () => {
     expect.hasAssertions();
+
     const revoked: string[] = [];
     const { result, setApps } = openPage([claude, documentApp]);
     worker.use(
@@ -97,9 +101,12 @@ describe("connected apps", () => {
     await result;
 
     await page.getByRole("button", { name: "Disconnect" }).first().click();
+
     await expect.element(page.getByText(/Disconnect “Claude Code”\?/u)).toBeVisible();
+
     // Backing out revokes nothing.
     await page.getByRole("button", { name: "No" }).click();
+
     expect(revoked).toStrictEqual([]);
 
     await page.getByRole("button", { name: "Disconnect" }).first().click();
@@ -113,6 +120,7 @@ describe("connected apps", () => {
 
   it("a failed revoke says so and keeps the app listed", async () => {
     expect.hasAssertions();
+
     const { result } = openPage([claude]);
     worker.use(
       http.delete("*/api/oauth/connected_apps/:id", () =>

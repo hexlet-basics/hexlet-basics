@@ -12,6 +12,7 @@ import { renderRoute } from "@/test/renderRoute";
 describe("list course categories", () => {
   it("renders a server-paginated list", async () => {
     expect.hasAssertions();
+
     worker.use(
       http.get("*/admin/course_categories", () =>
         HttpResponse.json({

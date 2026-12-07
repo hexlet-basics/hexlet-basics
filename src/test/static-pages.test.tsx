@@ -24,12 +24,14 @@ function renderPage(initialPath: string, locale?: "ru" | "es"): Promise<Rendered
 describe("static pages", () => {
   it("the about page shows its body under its title and a canonical to itself", async () => {
     expect.hasAssertions();
+
     const { router } = await renderPage("/pages/about");
 
     await expect.element(page.getByRole("heading", { level: 1, name: "About" })).toBeVisible();
     await expect.element(page.getByRole("heading", { name: "What is Code Basics?" })).toBeVisible();
 
     const match = router.state.matches.at(-1);
+
     expect(match?.meta).toContainEqual({ title: "CodeBasics | About" });
     expect(match?.meta).toContainEqual({ content: "summary", name: "twitter:card" });
     expect(match?.links).toContainEqual({
@@ -40,6 +42,7 @@ describe("static pages", () => {
 
   it("a legal page carries no canonical", async () => {
     expect.hasAssertions();
+
     const { router } = await renderPage("/ru/pages/tos", "ru");
 
     await expect
@@ -52,6 +55,7 @@ describe("static pages", () => {
 
   it("an es page reads the ru body under the en title, as legacy did", async () => {
     expect.hasAssertions();
+
     await renderPage("/es/pages/about", "es");
 
     await expect.element(page.getByRole("heading", { level: 1, name: "About" })).toBeVisible();
@@ -62,6 +66,7 @@ describe("static pages", () => {
 
   it("an unknown page is the 404 page", async () => {
     expect.hasAssertions();
+
     await renderPage("/pages/nope");
 
     await expect.element(page.getByRole("heading", { name: "Page Not Found" })).toBeVisible();
@@ -69,6 +74,7 @@ describe("static pages", () => {
 
   it("the 403 page says access is denied", async () => {
     expect.hasAssertions();
+
     await renderWithProviders(<ForbiddenPage />);
 
     await expect.element(page.getByRole("heading", { name: "Access Denied" })).toBeVisible();
@@ -77,6 +83,7 @@ describe("static pages", () => {
 
   it("the teachers' case asks a visitor to sign up and is its own canonical", async () => {
     expect.hasAssertions();
+
     const { router } = await renderRoute(forTeachersRoute, {
       initialPath: "/ru/cases/for_teachers",
       locale: "ru",
@@ -95,6 +102,7 @@ describe("static pages", () => {
       .toHaveAttribute("href", "/ru/users/new");
 
     const match = router.state.matches.at(-1);
+
     expect(match?.meta).toContainEqual({
       title: "CodeBasics | Обучение программированию школьников и студентов",
     });
@@ -106,6 +114,7 @@ describe("static pages", () => {
 
   it("the cases list links to the teachers' case", async () => {
     expect.hasAssertions();
+
     await renderRoute(casesRoute, {
       initialPath: "/ru/cases/",
       locale: "ru",
@@ -119,6 +128,7 @@ describe("static pages", () => {
 
   it("the cases answer only in ru", async () => {
     expect.hasAssertions();
+
     await renderRoute(casesRoute, { initialPath: "/cases/", path: "/{-$locale}/cases/" });
 
     await expect.element(page.getByRole("heading", { name: "Page Not Found" })).toBeVisible();
@@ -126,6 +136,7 @@ describe("static pages", () => {
 
   it("a load that fails is the 500 page", async () => {
     expect.hasAssertions();
+
     worker.use(
       http.get("*/api/blog_posts/hello-world", () =>
         HttpResponse.json({ status: 500, title: "Internal Server Error" }, { status: 500 }),
@@ -158,9 +169,11 @@ describe("static pages", () => {
     "the $id page renders its body in $prefix",
     async ({ id, locale, prefix }) => {
       expect.hasAssertions();
+
       await renderPage(`${prefix}/pages/${id}`, locale);
 
       const title = page.getByRole("heading", { level: 1 });
+
       await expect.element(title).toBeVisible();
       await expect.poll(() => document.body.textContent.length).toBeGreaterThan(MIN_BODY_LENGTH);
     },

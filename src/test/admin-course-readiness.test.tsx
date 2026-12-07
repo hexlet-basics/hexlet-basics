@@ -37,6 +37,7 @@ describe("the course admin screens", () => {
     "a %s course offers every readiness but its own",
     async (readiness, offered, hidden) => {
       expect.hasAssertions();
+
       worker.use(http.get("*/admin/courses/7", () => HttpResponse.json(course(readiness))));
 
       await edit();
@@ -55,6 +56,7 @@ describe("the course admin screens", () => {
 
   it("the form has no readiness field", async () => {
     expect.hasAssertions();
+
     worker.use(http.get("*/admin/courses/7", () => HttpResponse.json(course("draft"))));
 
     await edit();
@@ -65,6 +67,7 @@ describe("the course admin screens", () => {
 
   it("saving the form sends no readiness", async () => {
     expect.hasAssertions();
+
     let sent: Record<string, unknown> | null = null;
     worker.use(
       http.get("*/admin/courses/7", () => HttpResponse.json(course("draft"))),
@@ -83,6 +86,7 @@ describe("the course admin screens", () => {
 
   it("marking a course calls that operation and shows the new readiness", async () => {
     expect.hasAssertions();
+
     const called: string[] = [];
     let readiness: CourseReadiness = "draft";
     worker.use(
@@ -101,9 +105,12 @@ describe("the course admin screens", () => {
 
     await edit();
     await button("Mark as completed").click();
+
     await expect.element(page.getByText("Readiness changed").first()).toBeVisible();
     await expect.element(button("Mark as completed")).not.toBeInTheDocument();
+
     await button("Mark as draft").click();
+
     await expect.element(button("Mark as draft")).not.toBeInTheDocument();
 
     expect(called).toStrictEqual(["mark_completed", "mark_draft"]);
@@ -111,6 +118,7 @@ describe("the course admin screens", () => {
 
   it("a refused change tells the admin and keeps the readiness", async () => {
     expect.hasAssertions();
+
     worker.use(
       http.get("*/admin/courses/7", () => HttpResponse.json(course("draft"))),
       http.post("*/admin/courses/7/mark_in_development", () =>
@@ -127,6 +135,7 @@ describe("the course admin screens", () => {
 
   it("the list shows each course's readiness in words", async () => {
     expect.hasAssertions();
+
     worker.use(
       http.get("*/admin/courses", () =>
         HttpResponse.json({ items: [course("in_development")], page: 1, perPage: 25, total: 1 }),

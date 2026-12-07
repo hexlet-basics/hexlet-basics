@@ -1,6 +1,8 @@
 package testsupport
 
 import (
+	"context"
+	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 
@@ -89,6 +91,7 @@ func (o *OAuth) MCPClient(bearer string, mutate ...func(*http.Request)) *mcp.Cli
 func (o *OAuth) MCPConnect(bearer string, mutate ...func(*http.Request)) (*mcp.ClientSession, error) {
 	o.t.Helper()
 	client := mcp.NewClient(&mcp.Implementation{Name: "test-client", Version: "0"}, nil)
+	client.AddSendingMiddleware(plainNumbers)
 	session, err := client.Connect(o.t.Context(), &mcp.StreamableClientTransport{
 		Endpoint: MCPEndpoint,
 		// The server is stateless and offers no stream to listen on.
@@ -101,6 +104,35 @@ func (o *OAuth) MCPConnect(bearer string, mutate ...func(*http.Request)) (*mcp.C
 	}
 	o.t.Cleanup(func() { _ = session.Close() })
 	return session, nil
+}
+
+// plainNumbers decodes a tool result's structured content as encoding/json does,
+// numbers as float64. The SDK keeps them as json.Number (exact, but a string to
+// jsonschema and unequal to what the HTTP operation's body decodes to), and the
+// tests compare the two and validate the content against the advertised schema.
+func plainNumbers(next mcp.MethodHandler) mcp.MethodHandler {
+	return func(ctx context.Context, method string, req mcp.Request) (mcp.Result, error) {
+		res, err := next(ctx, method, req)
+
+		result, ok := res.(*mcp.CallToolResult)
+		if err != nil || !ok || result.StructuredContent == nil {
+			return res, err
+		}
+
+		raw, err := json.Marshal(result.StructuredContent)
+		if err != nil {
+			return nil, err
+		}
+
+		var plain any
+		if err := json.Unmarshal(raw, &plain); err != nil {
+			return nil, err
+		}
+
+		result.StructuredContent = plain
+
+		return result, nil
+	}
 }
 
 type roundTripFunc func(*http.Request) (*http.Response, error)

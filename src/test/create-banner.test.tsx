@@ -14,6 +14,7 @@ import { zBannerInput } from "@/client/zod.gen";
 describe("create banner", () => {
   it("creates a banner with the default enum selections", async () => {
     expect.hasAssertions();
+
     let received: BannerInput | null = null;
     worker.use(
       http.post("*/admin/banners", async ({ request }) => {

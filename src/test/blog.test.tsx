@@ -103,6 +103,7 @@ function renderPost(user: User | null = null): Promise<RenderedRoute> {
 describe("blog", () => {
   it("the blog lists the posts the API returns", async () => {
     expect.hasAssertions();
+
     const list: BlogPostPage = { items: [newer, post], page: 1, perPage: 20, total: 2 };
     worker.use(http.get("*/api/blog_posts", () => HttpResponse.json(list)));
 
@@ -119,6 +120,7 @@ describe("blog", () => {
 
     // The route's head: legacy title behind the site name, and its Twitter card.
     const meta = router.state.matches.at(-1)?.meta;
+
     expect(meta).toContainEqual({ title: "CodeBasics | Blog" });
     expect(meta).toContainEqual({ content: "@hexlet_io", name: "twitter:site" });
     expect(router.state.matches.at(-1)?.links).toContainEqual({
@@ -129,6 +131,7 @@ describe("blog", () => {
 
   it("a post shows its stored body, its courses and two more posts", async () => {
     expect.hasAssertions();
+
     worker.use(http.get("*/api/blog_posts/hello-world", () => HttpResponse.json(postView())));
 
     const { router } = await renderPost();
@@ -143,6 +146,7 @@ describe("blog", () => {
 
     // The route's head: title, canonical URL and the schema.org Article.
     const match = router.state.matches.at(-1);
+
     expect(match?.meta).toContainEqual({ title: "CodeBasics | Hello world" });
     expect(match?.links).toContainEqual({
       href: `${globalThis.location.origin}/blog_posts/hello-world`,
@@ -153,6 +157,7 @@ describe("blog", () => {
 
   it("a visitor's like leads to sign-in", async () => {
     expect.hasAssertions();
+
     worker.use(http.get("*/api/blog_posts/hello-world", () => HttpResponse.json(postView())));
 
     await renderPost();
@@ -164,6 +169,7 @@ describe("blog", () => {
 
   it("a repeat like is answered as already counted", async () => {
     expect.hasAssertions();
+
     let likes = 0;
     worker.use(
       http.get("*/api/blog_posts/hello-world", () => HttpResponse.json(postView())),
@@ -178,15 +184,18 @@ describe("blog", () => {
 
     const like = page.getByRole("button", { name: "like" }).first();
     await like.click();
+
     await expect.element(page.getByText("Спасибо за лайк!")).toBeVisible();
 
     await like.click();
+
     await expect.element(page.getByText("Ваш лайк уже засчитан :)")).toBeVisible();
     expect(likes).toBe(2);
   }, 60_000);
 
   it("a post that is not published here is not found", async () => {
     expect.hasAssertions();
+
     worker.use(
       http.get("*/api/blog_posts/hello-world", () =>
         HttpResponse.json({ status: 404, title: "Not Found" }, { status: 404 }),

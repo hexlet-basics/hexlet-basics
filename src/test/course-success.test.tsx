@@ -126,6 +126,7 @@ function openSuccess(visitor: User | null): Promise<RenderedRoute> {
 describe("course success", () => {
   it("a learner who finished the course is congratulated and offered the lead form", async () => {
     expect.hasAssertions();
+
     serveCourse(courseView("finished"));
 
     await openSuccess(user);
@@ -133,7 +134,9 @@ describe("course success", () => {
     await expect
       .element(page.getByRole("heading", { name: "Поздравляем, вы завершили курс «JavaScript»!" }))
       .toBeVisible();
+
     const career = page.getByRole("link", { name: "Карьера" });
+
     await expect.element(career).toHaveAttribute("target", "_blank");
     await expect
       .element(career)
@@ -146,6 +149,7 @@ describe("course success", () => {
 
   it("a learner with lessons left is sent to the course page with the warning", async () => {
     expect.hasAssertions();
+
     serveCourse(courseView("started"));
 
     const { router } = await openSuccess(user);
@@ -159,6 +163,7 @@ describe("course success", () => {
 
   it("a signed-in visitor who never enrolled is sent to the course page too", async () => {
     expect.hasAssertions();
+
     serveCourse(courseView(null));
 
     const { router } = await openSuccess(user);
@@ -171,6 +176,7 @@ describe("course success", () => {
 
   it("a guest is sent to sign in first", async () => {
     expect.hasAssertions();
+
     serveCourse(courseView(null));
 
     const { router } = await openSuccess(null);
@@ -180,6 +186,7 @@ describe("course success", () => {
 
   it("the course page carries the legacy warning", async () => {
     expect.hasAssertions();
+
     serveCourse(courseView("started"));
     await renderRoute(courseRoute, {
       initialPath: "/ru/languages/javascript?unfinished=true",

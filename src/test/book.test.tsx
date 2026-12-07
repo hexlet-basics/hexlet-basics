@@ -38,6 +38,7 @@ function openBook(visitor: User | null, initialPath = "/ru/book"): Promise<Rende
 describe("book", () => {
   it("a visitor is sent to sign in to request the book, with no lead form", async () => {
     expect.hasAssertions();
+
     serveBook(() => ({ requested: false }));
 
     const { router } = await openBook(null);
@@ -50,6 +51,7 @@ describe("book", () => {
     expect(page.getByRole("button", { name: "Отправить" }).query()).toBeNull();
 
     const match = router.state.matches.at(-1);
+
     expect(match?.meta).toContainEqual({
       title: "CodeBasics | Книга: Профессия программист. С нуля до трудоустройства",
     });
@@ -58,12 +60,15 @@ describe("book", () => {
       href: `${globalThis.location.origin}/ru/book`,
       rel: "canonical",
     });
+
     const description = match?.meta?.find((tag) => tag?.name === "description")?.content;
+
     expect(description).toHaveLength(DESCRIPTION_LENGTH);
   }, 60_000);
 
   it("a user requests the book and then gets the download link", async () => {
     expect.hasAssertions();
+
     let requested = false;
     serveBook(() => ({ requested }));
     worker.use(
@@ -79,13 +84,16 @@ describe("book", () => {
     await expect
       .element(page.getByText("Ура, теперь книга доступна для скачивания!", { exact: false }))
       .toBeVisible();
+
     const download = page.getByRole("link", { name: "Скачать книгу" });
+
     await expect.element(download).toHaveAttribute("href", "/api/book/download");
     await expect.element(download).toHaveAttribute("target", "_blank");
   }, 60_000);
 
   it("the book is not a page outside ru", async () => {
     expect.hasAssertions();
+
     serveBook(() => ({ requested: false }));
 
     const { router } = await openBook(null, "/es/book");

@@ -156,6 +156,7 @@ describe.each(subjects)("the $name admin screens", (subject) => {
     "a %s record offers only the transitions legal for it",
     async (state, offered, hidden) => {
       expect.hasAssertions();
+
       worker.use(
         noQna,
         http.get(`*/admin/${subject.resource}/7`, () => HttpResponse.json(subject.record(state))),
@@ -177,6 +178,7 @@ describe.each(subjects)("the $name admin screens", (subject) => {
 
   it("the form has no state field", async () => {
     expect.hasAssertions();
+
     worker.use(
       noQna,
       http.get(`*/admin/${subject.resource}/7`, () => HttpResponse.json(subject.record("draft"))),
@@ -190,6 +192,7 @@ describe.each(subjects)("the $name admin screens", (subject) => {
 
   it("publishing calls the publish operation and shows the new state", async () => {
     expect.hasAssertions();
+
     let state: PublicationState = "draft";
     let published = false;
     worker.use(
@@ -213,6 +216,7 @@ describe.each(subjects)("the $name admin screens", (subject) => {
 
   it("archiving and unpublishing call their own operations", async () => {
     expect.hasAssertions();
+
     const called: string[] = [];
     let state: PublicationState = "published";
     worker.use(
@@ -232,8 +236,11 @@ describe.each(subjects)("the $name admin screens", (subject) => {
 
     await subject.edit();
     await button("Unpublish").click();
+
     await expect.element(button("Publish")).toBeVisible();
+
     await button("Archive").click();
+
     // Archived offers only Publish: the Archive button going away is the
     // answer to the click, where Unpublish was already gone after the first one.
     await expect.element(button("Archive")).not.toBeInTheDocument();
@@ -243,6 +250,7 @@ describe.each(subjects)("the $name admin screens", (subject) => {
 
   it("a refused transition tells the admin and keeps the state", async () => {
     expect.hasAssertions();
+
     worker.use(
       noQna,
       http.get(`*/admin/${subject.resource}/7`, () => HttpResponse.json(subject.record("draft"))),
@@ -260,6 +268,7 @@ describe.each(subjects)("the $name admin screens", (subject) => {
 
   it("the list shows each record's state", async () => {
     expect.hasAssertions();
+
     worker.use(
       http.get(`*/admin/${subject.resource}`, () =>
         HttpResponse.json({

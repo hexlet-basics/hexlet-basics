@@ -53,6 +53,7 @@ describe("admin blog post state", () => {
     "a %s post offers only the transitions legal for it",
     async (state, offered, hidden) => {
       expect.hasAssertions();
+
       worker.use(
         noCourses,
         http.get("*/admin/blog_posts/7", () => HttpResponse.json(post(state))),
@@ -76,6 +77,7 @@ describe("admin blog post state", () => {
 
   it("the form has no state field", async () => {
     expect.hasAssertions();
+
     worker.use(
       noCourses,
       http.get("*/admin/blog_posts/7", () => HttpResponse.json(post("draft"))),
@@ -89,6 +91,7 @@ describe("admin blog post state", () => {
 
   it("publishing calls the publish operation and shows the new state", async () => {
     expect.hasAssertions();
+
     let state: PublicationState = "draft";
     let published = false;
     worker.use(
@@ -116,6 +119,7 @@ describe("admin blog post state", () => {
 
   it("archiving and unpublishing call their own operations", async () => {
     expect.hasAssertions();
+
     const called: string[] = [];
     let state: PublicationState = "published";
     worker.use(
@@ -135,8 +139,11 @@ describe("admin blog post state", () => {
 
     await openPost();
     await page.getByRole("button", { exact: true, name: "Unpublish" }).click();
+
     await expect.element(page.getByRole("button", { exact: true, name: "Publish" })).toBeVisible();
+
     await page.getByRole("button", { exact: true, name: "Archive" }).click();
+
     await expect
       .element(page.getByRole("button", { exact: true, name: "Unpublish" }))
       .not.toBeInTheDocument();
@@ -146,6 +153,7 @@ describe("admin blog post state", () => {
 
   it("a refused transition tells the admin and keeps the state", async () => {
     expect.hasAssertions();
+
     worker.use(
       noCourses,
       http.get("*/admin/blog_posts/7", () => HttpResponse.json(post("draft"))),
@@ -163,6 +171,7 @@ describe("admin blog post state", () => {
 
   it("the list shows each post's state", async () => {
     expect.hasAssertions();
+
     worker.use(
       http.get("*/admin/blog_posts", () =>
         HttpResponse.json({ items: [post("archived")], page: 1, perPage: 25, total: 1 }),

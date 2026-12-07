@@ -52,6 +52,7 @@ function renderMap(initialPath: string): Promise<RenderedRoute> {
 describe("sitemap", () => {
   it("the ru site lists both sites, each linking into its own locale", async () => {
     expect.hasAssertions();
+
     const { router } = await renderMap("/ru/map");
 
     await expect
@@ -64,6 +65,7 @@ describe("sitemap", () => {
 
     await page.getByRole("button", { name: "Курсы по программированию" }).click();
     await page.getByRole("button", { exact: true, name: "Courses" }).click();
+
     await expect
       .element(page.getByRole("link", { name: "Курс Ruby" }))
       .toHaveAttribute("href", "/ru/languages/ruby-ru");
@@ -73,6 +75,7 @@ describe("sitemap", () => {
 
     await page.getByRole("button", { name: "Блог Code Basics" }).click();
     await page.getByRole("button", { exact: true, name: "Blog" }).click();
+
     await expect
       .element(page.getByRole("link", { name: "Привет, мир" }))
       .toHaveAttribute("href", "/ru/blog_posts/hello-ru");
@@ -82,6 +85,7 @@ describe("sitemap", () => {
     expect(page.getByText("Hola mundo").query()).toBeNull();
 
     await page.getByRole("button", { name: "Категории курсов по программированию" }).click();
+
     await expect
       .element(page.getByRole("link", { name: "Программирование" }))
       .toHaveAttribute("href", "/ru/language_categories/programming-ru");
@@ -93,6 +97,7 @@ describe("sitemap", () => {
 
   it("the en site has no sitemap", async () => {
     expect.hasAssertions();
+
     await renderMap("/map");
 
     await expect.element(page.getByRole("heading", { name: "Page Not Found" })).toBeVisible();
@@ -100,6 +105,7 @@ describe("sitemap", () => {
 
   it("the es site has no sitemap", async () => {
     expect.hasAssertions();
+
     await renderMap("/es/map");
 
     await expect.element(page.getByRole("heading", { name: "Page Not Found" })).toBeVisible();

@@ -89,6 +89,7 @@ describe("admin create", () => {
     "an admin creates $name and is taken back to the list",
     async (scenario) => {
       expect.hasAssertions();
+
       let received: unknown = null;
       worker.use(
         http.post(`*/admin/${scenario.resource}`, async ({ request }) => {
@@ -108,6 +109,7 @@ describe("admin create", () => {
       await create.click();
 
       const confirmation = page.getByText("Record created");
+
       await expect.element(confirmation).toBeVisible();
       expect(received).toMatchObject(scenario.sent);
       // A new record is a draft: the state has its own operations.
@@ -121,6 +123,7 @@ describe("admin create", () => {
 
   it("a visitor who is not an admin is sent away from the admin pages", async () => {
     expect.hasAssertions();
+
     const { router } = await renderRoute(courseRoute, {
       initialPath: "/admin/courses/new",
       path: "/{-$locale}/admin/courses/new",

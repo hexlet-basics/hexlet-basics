@@ -27,6 +27,7 @@ function routerOver(queryClient: QueryClient): {
 describe("identity", () => {
   it("drops everything read as the previous visitor before the pages are read again", async () => {
     expect.hasAssertions();
+
     const queryClient = new QueryClient();
     queryClient.setQueryData(["a course read as a guest"], { progress: 0 });
     const { router, seen } = routerOver(queryClient);
@@ -39,6 +40,7 @@ describe("identity", () => {
 
   it("keeps the user the flow already has, so the page does not fetch them again", async () => {
     expect.hasAssertions();
+
     const queryClient = new QueryClient();
     const { router, seen } = routerOver(queryClient);
 
@@ -50,6 +52,7 @@ describe("identity", () => {
 
   it("can be told there is no router to reload, for a flow that is itself a navigation", async () => {
     expect.hasAssertions();
+
     const queryClient = new QueryClient();
     queryClient.setQueryData(["stale"], 1);
 

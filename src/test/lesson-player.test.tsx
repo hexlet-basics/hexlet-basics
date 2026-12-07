@@ -353,6 +353,7 @@ describe("lesson player", () => {
 
   it("renders the lesson a learner reads, titled from the course's landing copy", async () => {
     expect.hasAssertions();
+
     await atDesktop();
     worker.use(
       http.get("*/languages/javascript/lessons/variables", () => HttpResponse.json(lessonView())),
@@ -385,6 +386,7 @@ describe("lesson player", () => {
 
   it("lists every lesson in course order, marking the finished ones", async () => {
     expect.hasAssertions();
+
     await atDesktop();
     worker.use(
       http.get("*/languages/javascript/lessons/variables", () => HttpResponse.json(lessonView())),
@@ -396,6 +398,7 @@ describe("lesson player", () => {
     // The list itself — the control bar's Previous links to a lesson too.
     const links = page.getByRole("tabpanel", { name: "Navigation" }).getByRole("link").elements();
     const lessonLinks = links.filter((el) => el.getAttribute("href")?.includes("/lessons/"));
+
     expect(lessonLinks.map((el) => el.textContent?.trim())).toStrictEqual([
       "Hello, World!",
       "Variables",
@@ -417,6 +420,7 @@ describe("lesson player", () => {
 
   it("serves a visitor any lesson in full", async () => {
     expect.hasAssertions();
+
     await atDesktop();
     const visitor = lessonView({
       lessons: lessonRows(),
@@ -435,6 +439,7 @@ describe("lesson player", () => {
 
   it("starts nothing by loading the page", async () => {
     expect.hasAssertions();
+
     await atDesktop();
     let started = 0;
     worker.use(
@@ -446,8 +451,11 @@ describe("lesson player", () => {
     );
 
     await renderPlayer("variables");
+
     await expect.element(page.getByRole("heading", { name: `${COURSE}: Variables` })).toBeVisible();
+
     await page.getByRole("tab", { name: "Navigation" }).click();
+
     await expect.element(page.getByRole("link", { name: "Strings" })).toBeVisible();
 
     // The router preloads on hover, so a read that started a lesson would enroll a
@@ -457,6 +465,7 @@ describe("lesson player", () => {
 
   it("divides the two panes where the learner left the divider", async () => {
     expect.hasAssertions();
+
     await atDesktop();
     worker.use(
       http.get("*/languages/javascript/lessons/variables", () => HttpResponse.json(lessonView())),
@@ -466,12 +475,14 @@ describe("lesson player", () => {
     cookies.set("lesson_panes", "70", { path: "/" });
 
     await renderPlayer("variables");
+
     await expect.element(page.getByRole("heading", { name: `${COURSE}: Variables` })).toBeVisible();
 
     // The handle is what makes the divider draggable at all.
     expect(document.querySelectorAll(".mantine-Splitter-handle")).toHaveLength(1);
 
     const paneElements = document.querySelectorAll<HTMLElement>(".mantine-Splitter-pane");
+
     expect(paneElements).toHaveLength(2);
     expect(paneElements[0]?.style.cssText).toContain("70%");
 
@@ -480,6 +491,7 @@ describe("lesson player", () => {
 
   it("says so when the lesson is not there", async () => {
     expect.hasAssertions();
+
     await atDesktop();
     worker.use(
       http.get("*/languages/javascript/lessons/nope", () =>
@@ -496,6 +508,7 @@ describe("lesson player", () => {
 
   it("opens the editor with the lesson's starter code, after the theory", async () => {
     expect.hasAssertions();
+
     await atDesktop();
     worker.use(
       http.get("*/languages/javascript/lessons/variables", () => HttpResponse.json(lessonView())),
@@ -515,11 +528,13 @@ describe("lesson player", () => {
     const remote = performance
       .getEntriesByType("resource")
       .filter((entry) => !entry.name.startsWith(location.origin));
+
     expect(remote).toStrictEqual([]);
   }, 60_000);
 
   it("finds yesterday's work still there, and keeps it per lesson", async () => {
     expect.hasAssertions();
+
     await atDesktop();
     const strings = lessonView({
       lesson: {
@@ -540,30 +555,35 @@ describe("lesson player", () => {
     );
 
     const { screen } = await renderPlayer("variables");
+
     await expect.poll(editorText, editorLoad).toContain("let greeting = 'yesterday';");
 
     // The next lesson opens on its own starter code, not on the work done in the
     // one before it.
     await screen.unmount();
     await renderPlayer("strings");
+
     await expect.poll(editorText, editorLoad).toContain("// strings");
     expect(editorText()).not.toContain("yesterday");
   }, 60_000);
 
   it("keeps what the learner typed when they come back to the lesson", async () => {
     expect.hasAssertions();
+
     await atDesktop();
     worker.use(
       http.get("*/languages/javascript/lessons/variables", () => HttpResponse.json(lessonView())),
     );
 
     const { screen } = await renderPlayer("variables");
+
     await expect.element(page.getByLabelText("Code editor"), editorLoad).toBeVisible();
 
     // The code area of the editor pane — the theory has code blocks of its own —
     // and not monaco's hidden input, because that is what a learner clicks.
     await page.getByRole("tabpanel", { name: "Editor" }).getByRole("code").click();
     await userEvent.keyboard("// mine");
+
     await expect.poll(editorText).toContain("// mine");
 
     await screen.unmount();
@@ -574,6 +594,7 @@ describe("lesson player", () => {
 
   it("asks before resetting, and restores the starter code", async () => {
     expect.hasAssertions();
+
     await atDesktop();
     worker.use(
       http.get("*/languages/javascript/lessons/variables", () => HttpResponse.json(lessonView())),
@@ -584,6 +605,7 @@ describe("lesson player", () => {
     );
 
     await renderPlayer("variables");
+
     await expect.poll(editorText, editorLoad).toContain("let greeting = 'mess';");
 
     await page.getByRole("button", { name: "Reset" }).click();
@@ -596,7 +618,9 @@ describe("lesson player", () => {
         ),
       )
       .toBeVisible();
+
     await page.getByRole("button", { exact: true, name: "No" }).click();
+
     expect(editorText()).toContain("let greeting = 'mess';");
 
     await page.getByRole("button", { name: "Reset" }).click();
@@ -610,6 +634,7 @@ describe("lesson player", () => {
   // is the point: nothing on this screen branches on whether there is an account.
   it("runs the solution and says it passed", async () => {
     expect.hasAssertions();
+
     await atDesktop();
     const submitted: unknown[] = [];
     worker.use(
@@ -621,6 +646,7 @@ describe("lesson player", () => {
     );
 
     await renderPlayer("variables");
+
     await expect.element(page.getByLabelText("Code editor"), editorLoad).toBeVisible();
 
     await page.getByRole("button", { name: "Run" }).click();
@@ -635,6 +661,7 @@ describe("lesson player", () => {
 
   it("reports a failing solution without taking the lesson away", async () => {
     expect.hasAssertions();
+
     await atDesktop();
     worker.use(
       http.get("*/languages/javascript/lessons/variables", () => HttpResponse.json(lessonView())),
@@ -652,7 +679,9 @@ describe("lesson player", () => {
     );
 
     await renderPlayer("variables");
+
     await expect.element(page.getByLabelText("Code editor"), editorLoad).toBeVisible();
+
     await page.getByRole("button", { name: "Run" }).click();
 
     await expect.element(page.getByText("Tests Failed", { exact: false })).toBeVisible();
@@ -662,6 +691,7 @@ describe("lesson player", () => {
 
   it("reports a solution that never terminated as its own thing", async () => {
     expect.hasAssertions();
+
     await atDesktop();
     worker.use(
       http.get("*/languages/javascript/lessons/variables", () => HttpResponse.json(lessonView())),
@@ -679,7 +709,9 @@ describe("lesson player", () => {
     );
 
     await renderPlayer("variables");
+
     await expect.element(page.getByLabelText("Code editor"), editorLoad).toBeVisible();
+
     await page.getByRole("button", { name: "Run" }).click();
 
     await expect.element(page.getByText("Infinity Loop", { exact: false })).toBeVisible();
@@ -687,6 +719,7 @@ describe("lesson player", () => {
 
   it("says when the request itself failed, rather than leaving it to be read as a wrong answer", async () => {
     expect.hasAssertions();
+
     await atDesktop();
     worker.use(
       http.get("*/languages/javascript/lessons/variables", () => HttpResponse.json(lessonView())),
@@ -694,7 +727,9 @@ describe("lesson player", () => {
     );
 
     await renderPlayer("variables");
+
     await expect.element(page.getByLabelText("Code editor"), editorLoad).toBeVisible();
+
     await page.getByRole("button", { name: "Run" }).click();
 
     await expect
@@ -709,6 +744,7 @@ describe("lesson player", () => {
   // failure; the page says what is missing instead and asks the server nothing.
   it("asks for a solution rather than sending an empty one", async () => {
     expect.hasAssertions();
+
     await atDesktop();
     let checks = 0;
     worker.use(
@@ -724,7 +760,9 @@ describe("lesson player", () => {
     // An empty buffer leaves monaco's input element zero-wide, so "visible" would
     // never hold for it.
     await renderPlayer("variables");
+
     await expect.element(page.getByLabelText("Code editor"), editorLoad).toBeInTheDocument();
+
     await page.getByRole("button", { name: "Run" }).click();
 
     await expect
@@ -742,6 +780,7 @@ describe("lesson player", () => {
   // sit empty.
   it("shows that the check is running while it is", async () => {
     expect.hasAssertions();
+
     await atDesktop();
     worker.use(
       http.get("*/languages/javascript/lessons/variables", () => HttpResponse.json(lessonView())),
@@ -752,7 +791,9 @@ describe("lesson player", () => {
     );
 
     await renderPlayer("variables");
+
     await expect.element(page.getByLabelText("Code editor"), editorLoad).toBeVisible();
+
     await page.getByRole("button", { name: "Run" }).click();
 
     await expect.element(page.getByText("Running the tests…")).toBeVisible();
@@ -763,13 +804,16 @@ describe("lesson player", () => {
 
   it("tells the learner what the output pane is for before the first run", async () => {
     expect.hasAssertions();
+
     await atDesktop();
     worker.use(
       http.get("*/languages/javascript/lessons/variables", () => HttpResponse.json(lessonView())),
     );
 
     await renderPlayer("variables");
+
     await expect.element(page.getByLabelText("Code editor"), editorLoad).toBeVisible();
+
     await page.getByRole("tab", { name: "Output" }).click();
 
     await expect.element(page.getByText("Press Run to see the tests output")).toBeVisible();
@@ -778,6 +822,7 @@ describe("lesson player", () => {
   // Test runners colour their report; the colours show, the escape codes do not.
   it("renders the runner's colours instead of their escape codes", async () => {
     expect.hasAssertions();
+
     await atDesktop();
     worker.use(
       http.get("*/languages/javascript/lessons/variables", () => HttpResponse.json(lessonView())),
@@ -795,7 +840,9 @@ describe("lesson player", () => {
     );
 
     await renderPlayer("variables");
+
     await expect.element(page.getByLabelText("Code editor"), editorLoad).toBeVisible();
+
     await page.getByRole("button", { name: "Run" }).click();
 
     await expect.element(page.getByText("expected hello")).toBeVisible();
@@ -804,6 +851,7 @@ describe("lesson player", () => {
 
   it("refuses a second run while one is in flight", async () => {
     expect.hasAssertions();
+
     await atDesktop();
     let checks = 0;
     worker.use(
@@ -816,10 +864,12 @@ describe("lesson player", () => {
     );
 
     await renderPlayer("variables");
+
     await expect.element(page.getByLabelText("Code editor"), editorLoad).toBeVisible();
 
     const run = page.getByRole("button", { name: "Run" });
     await run.click();
+
     await expect.element(run).toBeDisabled();
 
     await expect.element(page.getByText("Tests passed")).toBeVisible();
@@ -828,6 +878,7 @@ describe("lesson player", () => {
 
   it("runs on ctrl+enter, without leaving the keyboard", async () => {
     expect.hasAssertions();
+
     await atDesktop();
     worker.use(
       http.get("*/languages/javascript/lessons/variables", () => HttpResponse.json(lessonView())),
@@ -835,6 +886,7 @@ describe("lesson player", () => {
     );
 
     await renderPlayer("variables");
+
     await expect.element(page.getByLabelText("Code editor"), editorLoad).toBeVisible();
 
     await page.getByRole("tabpanel", { name: "Editor" }).getByRole("code").click();
@@ -845,6 +897,7 @@ describe("lesson player", () => {
 
   it("shows the lesson's tests to anyone who opens them", async () => {
     expect.hasAssertions();
+
     await atDesktop();
     worker.use(
       http.get("*/languages/javascript/lessons/variables", () => HttpResponse.json(lessonView())),
@@ -858,6 +911,7 @@ describe("lesson player", () => {
 
   it("keeps the reference solution behind a wait until the lesson is passed", async () => {
     expect.hasAssertions();
+
     await atDesktop();
     worker.use(
       http.get("*/languages/javascript/lessons/variables", () => HttpResponse.json(lessonView())),
@@ -865,7 +919,9 @@ describe("lesson player", () => {
     );
 
     await renderPlayer("variables");
+
     await expect.element(page.getByLabelText("Code editor"), editorLoad).toBeVisible();
+
     await page.getByRole("tab", { name: "Solution" }).click();
 
     // How long is left of the wait, so a stuck learner knows whether to keep at it.
@@ -876,8 +932,11 @@ describe("lesson player", () => {
 
     // Passing opens it, next to the learner's own code.
     await page.getByRole("button", { name: "Run" }).click();
+
     await expect.element(page.getByText("Tests passed")).toBeVisible();
+
     await page.getByRole("tab", { name: "Solution" }).click();
+
     await expect
       .element(page.getByText("let greeting = 'hello'; // the author's answer"))
       .toBeVisible();
@@ -890,6 +949,7 @@ describe("lesson player", () => {
 
   it("opens the reference solution straight away on a lesson already finished", async () => {
     expect.hasAssertions();
+
     await atDesktop();
     const finished = lessonView({
       lessons: lessonRows(["hello-world", "variables"]),
@@ -909,6 +969,7 @@ describe("lesson player", () => {
 
   it("gives a signed-in learner the same run a guest gets", async () => {
     expect.hasAssertions();
+
     await atDesktop();
     const submitted: unknown[] = [];
     worker.use(
@@ -920,7 +981,9 @@ describe("lesson player", () => {
     );
 
     await renderPlayer("variables", learner);
+
     await expect.element(page.getByLabelText("Code editor"), editorLoad).toBeVisible();
+
     await page.getByRole("button", { name: "Run" }).click();
 
     await expect.element(page.getByText("Tests passed")).toBeVisible();
@@ -929,6 +992,7 @@ describe("lesson player", () => {
 
   it("previews a markup course's page under the editor, as the learner writes it", async () => {
     expect.hasAssertions();
+
     await atDesktop();
     worker.use(
       http.get("*/languages/html/lessons/headings", () => HttpResponse.json(htmlLessonView())),
@@ -941,18 +1005,21 @@ describe("lesson player", () => {
     });
 
     const preview = page.getByTitle("Preview");
+
     await expect.element(preview, editorLoad).toBeVisible();
     await expect.element(preview).toHaveAttribute("srcdoc", "<h1>Hello</h1>\n");
 
     // The learner's markup cannot reach the page around it: no scripts, and an
     // opaque origin whose document the page cannot open either.
     const frame = preview.element();
+
     expect(frame).toBeInstanceOf(HTMLIFrameElement);
     expect(frame.getAttribute("sandbox")).toBe("");
     expect(Reflect.get(frame, "contentDocument")).toBeNull();
 
     // It follows the buffer, not the starter code it opened with.
     await expect.element(page.getByLabelText("Code editor"), editorLoad).toBeVisible();
+
     await page.getByRole("tabpanel", { name: "Editor" }).getByRole("code").click();
     await userEvent.keyboard("{Control>}{End}{/Control}mine");
 
@@ -961,12 +1028,14 @@ describe("lesson player", () => {
 
   it("leaves a program course's editor without a preview", async () => {
     expect.hasAssertions();
+
     await atDesktop();
     worker.use(
       http.get("*/languages/javascript/lessons/variables", () => HttpResponse.json(lessonView())),
     );
 
     await renderPlayer("variables");
+
     await expect.element(page.getByLabelText("Code editor"), editorLoad).toBeVisible();
 
     expect(document.querySelector("iframe")).toBeNull();
@@ -976,20 +1045,24 @@ describe("lesson player", () => {
 
   it("carries reset, Previous, Run and Next under the editor, in legacy's order", async () => {
     expect.hasAssertions();
+
     await atDesktop();
     worker.use(
       http.get("*/languages/javascript/lessons/variables", () => HttpResponse.json(lessonView())),
     );
 
     await renderPlayer("variables", learner);
+
     await expect.element(page.getByRole("button", { name: "Run" })).toBeVisible();
 
     const bar = page.getByRole("button", { name: "Run" }).element().parentElement;
+
     expect(controlLabels(bar)).toStrictEqual(["Reset", "← Previous", "Run", "Next →"]);
   }, 60_000);
 
   it("goes back with a plain link, and has nowhere to go back to on the first lesson", async () => {
     expect.hasAssertions();
+
     await atDesktop();
     const first = lessonView({
       lesson: { ...lesson, id: 1001, name: "Hello, World!", slug: "hello-world" },
@@ -1000,17 +1073,20 @@ describe("lesson player", () => {
     );
 
     const { screen } = await renderPlayer("variables", learner);
+
     await expect
       .element(page.getByRole("link", { name: "← Previous" }))
       .toHaveAttribute("href", "/languages/javascript/lessons/hello-world");
 
     await screen.unmount();
     await renderPlayer("hello-world", learner);
+
     await expect.element(page.getByRole("button", { name: "← Previous" })).toBeDisabled();
   }, 60_000);
 
   it("moves a learner on: Next waits for the pass, then starts the next lesson before going there", async () => {
     expect.hasAssertions();
+
     await atDesktop();
     const strings = lessonView({
       lesson: {
@@ -1036,13 +1112,16 @@ describe("lesson player", () => {
     );
 
     const { router } = await renderPlayer("variables", learner);
+
     await expect.element(page.getByLabelText("Code editor"), editorLoad).toBeVisible();
 
     // The button says what is expected: pass first.
     const next = page.getByRole("button", { name: "Next →" });
+
     await expect.element(next).toBeDisabled();
 
     await page.getByRole("button", { name: "Run" }).click();
+
     await expect.element(page.getByText("Tests passed")).toBeVisible();
     await expect.element(next).toBeEnabled();
 
@@ -1056,6 +1135,7 @@ describe("lesson player", () => {
 
   it("lets a learner revisiting a finished lesson move on straight away", async () => {
     expect.hasAssertions();
+
     await atDesktop();
     const { lessons, progress } = lastLessonView();
     const finished = lessonView({ lessons, progress });
@@ -1071,6 +1151,7 @@ describe("lesson player", () => {
 
   it("says so on the last lesson, and leads to the completion page", async () => {
     expect.hasAssertions();
+
     await atDesktop();
     worker.use(
       http.get("*/languages/javascript/lessons/strings", () => HttpResponse.json(lastLessonView())),
@@ -1095,16 +1176,20 @@ describe("lesson player", () => {
       getCourseQueryKey({ path: { slug: "javascript-ru" } }),
       courseView("started"),
     );
+
     await expect.element(page.getByLabelText("Code editor"), editorLoad).toBeVisible();
 
     await expect.element(page.getByRole("button", { name: "Finish" })).toBeDisabled();
     await expect.element(page.getByRole("button", { name: "Next →" })).not.toBeInTheDocument();
 
     await page.getByRole("button", { name: "Run" }).click();
+
     await expect.element(page.getByText("Tests passed")).toBeVisible();
 
     const finish = page.getByRole("link", { name: "Finish" });
+
     await expect.element(finish).toHaveAttribute("href", "/languages/javascript-ru/success");
+
     await finish.click();
 
     await expect
@@ -1115,6 +1200,7 @@ describe("lesson player", () => {
 
   it("offers a guest sign-up rather than Finish on the last lesson", async () => {
     expect.hasAssertions();
+
     await atDesktop();
     worker.use(
       http.get("*/languages/javascript/lessons/strings", () => HttpResponse.json(lastLessonView())),
@@ -1122,9 +1208,11 @@ describe("lesson player", () => {
     );
 
     await renderPlayer("strings");
+
     await expect.element(page.getByLabelText("Code editor"), editorLoad).toBeVisible();
 
     await page.getByRole("button", { name: "Run" }).click();
+
     await expect.element(page.getByText("Tests passed")).toBeVisible();
 
     // The completion page needs a session, so a guest is asked to sign up first.
@@ -1136,6 +1224,7 @@ describe("lesson player", () => {
 
   it("offers a guest sign-up in place of Next, and tells them it keeps their progress", async () => {
     expect.hasAssertions();
+
     await atDesktop();
     let started = 0;
     worker.use(
@@ -1148,13 +1237,16 @@ describe("lesson player", () => {
     );
 
     await renderPlayer("variables");
+
     await expect.element(page.getByLabelText("Code editor"), editorLoad).toBeVisible();
 
     const prompt = "Be sure to register to ensure you don't lose the results you've achieved";
+
     await expect.element(page.getByRole("button", { name: "Next →" })).toBeDisabled();
     await expect.element(page.getByText(prompt)).not.toBeInTheDocument();
 
     await page.getByRole("button", { name: "Run" }).click();
+
     await expect.element(page.getByText("Tests passed")).toBeVisible();
     await expect.element(page.getByText(prompt)).toBeVisible();
 
@@ -1163,6 +1255,7 @@ describe("lesson player", () => {
     for (const name of ["Next →", "register"]) {
       const href = page.getByRole("link", { exact: true, name }).element().getAttribute("href");
       const url = new URL(String(href), location.origin);
+
       expect(url.pathname).toBe("/users/new");
       expect(url.searchParams.get("redirect")).toBe("/languages/javascript/lessons/variables");
     }
@@ -1173,6 +1266,7 @@ describe("lesson player", () => {
 
   it("tells a guest nothing on a lesson they finished before, but lets them sign up", async () => {
     expect.hasAssertions();
+
     await atDesktop();
     const { lessons, progress } = lastLessonView();
     const finished = lessonView({ lessons, progress });
@@ -1181,6 +1275,7 @@ describe("lesson player", () => {
     );
 
     await renderPlayer("variables");
+
     await expect.element(page.getByLabelText("Code editor"), editorLoad).toBeVisible();
 
     // The way on is open, as it is for a learner revisiting a finished lesson…
@@ -1199,18 +1294,21 @@ describe("lesson player", () => {
 
   it("on a phone, fills the screen with one pane and swaps them with the burger", async () => {
     expect.hasAssertions();
+
     await atDesktop();
     worker.use(
       http.get("*/languages/javascript/lessons/variables", () => HttpResponse.json(lessonView())),
     );
 
     await renderOnPhone("variables");
+
     await expect.element(page.getByRole("tab", { name: "Editor" })).toBeVisible();
 
     // The workspace first: it is where the learner acts.
     await expect.poll(paneWidths).toEqual([0, phone.width]);
 
     await panes().workspace.getByRole("button", { name: "Navigation" }).click();
+
     await expect.poll(paneWidths).toEqual([phone.width, 0]);
     await expect
       .element(panes().theory.getByRole("heading", { name: `${COURSE}: Variables` }))
@@ -1218,38 +1316,49 @@ describe("lesson player", () => {
 
     // The theory pane has a burger of its own, which swaps back.
     await panes().theory.getByRole("button", { name: "Navigation" }).click();
+
     await expect.poll(paneWidths).toEqual([0, phone.width]);
     await expect.element(page.getByRole("tab", { name: "Editor" })).toBeInViewport();
   }, 60_000);
 
   it("on a phone, keeps what the learner typed across a pane swap and the theory tab", async () => {
     expect.hasAssertions();
+
     await atDesktop();
     worker.use(
       http.get("*/languages/javascript/lessons/variables", () => HttpResponse.json(lessonView())),
     );
 
     await renderOnPhone("variables");
+
     await expect.element(page.getByLabelText("Code editor"), editorLoad).toBeVisible();
+
     const editor = document.querySelector(".monaco-editor");
 
     await page.getByRole("tabpanel", { name: "Editor" }).getByRole("code").click();
     await userEvent.keyboard("// mine");
+
     await expect.poll(editorText).toContain("// mine");
 
     // To the theory pane and back.
     await panes().workspace.getByRole("button", { name: "Navigation" }).click();
+
     await expect.poll(paneWidths).toEqual([phone.width, 0]);
+
     await panes().theory.getByRole("button", { name: "Navigation" }).click();
+
     await expect.poll(paneWidths).toEqual([0, phone.width]);
     await expect.poll(editorText).toContain("// mine");
 
     // The theory without leaving the editor's side: the workspace's own tab.
     await panes().workspace.getByRole("tab", { name: "Lesson" }).click();
+
     await expect
       .element(panes().workspace.getByRole("heading", { name: `${COURSE}: Variables` }))
       .toBeInViewport();
+
     await panes().workspace.getByRole("tab", { name: "Editor" }).click();
+
     await expect.element(page.getByLabelText("Code editor")).toBeVisible();
     await expect.poll(editorText).toContain("// mine");
 
@@ -1259,6 +1368,7 @@ describe("lesson player", () => {
 
   it("on a phone, keeps Run, Previous and Next on the screen", async () => {
     expect.hasAssertions();
+
     await atDesktop();
     worker.use(
       http.get("*/languages/javascript/lessons/variables", () => HttpResponse.json(lessonView())),
@@ -1275,24 +1385,29 @@ describe("lesson player", () => {
 
   it("on a phone, has no divider to drag", async () => {
     expect.hasAssertions();
+
     await atDesktop();
     worker.use(
       http.get("*/languages/javascript/lessons/variables", () => HttpResponse.json(lessonView())),
     );
 
     await renderOnPhone("variables");
+
     await expect.poll(paneWidths).toEqual([0, phone.width]);
 
     // No grip to take hold of, and the keys that move a desktop's divider move
     // nothing here.
     expect(document.querySelector(".mantine-Splitter-thumb")).toBeNull();
+
     document.querySelector<HTMLElement>(".mantine-Splitter-handle")?.focus();
     await userEvent.keyboard("{ArrowRight}{ArrowRight}{ArrowLeft}");
+
     expect(paneWidths()).toStrictEqual([0, phone.width]);
   }, 60_000);
 
   it("on a phone, fits the theory to the screen, wide code and all", async () => {
     expect.hasAssertions();
+
     await atDesktop();
     const wide = lessonView({
       lesson: {
@@ -1303,8 +1418,11 @@ describe("lesson player", () => {
     worker.use(http.get("*/languages/javascript/lessons/variables", () => HttpResponse.json(wide)));
 
     await renderOnPhone("variables");
+
     await expect.poll(paneWidths).toEqual([0, phone.width]);
+
     await panes().workspace.getByRole("tab", { name: "Lesson" }).click();
+
     await expect.element(panes().workspace.getByText("A long line:")).toBeInViewport();
 
     // The page itself never scrolls sideways: the wide block scrolls inside its
@@ -1316,6 +1434,7 @@ describe("lesson player", () => {
 
   it("asks a visitor to sign in before the assistant helps", async () => {
     expect.hasAssertions();
+
     await atDesktop();
     let listed = 0;
     worker.use(
@@ -1335,6 +1454,7 @@ describe("lesson player", () => {
 
   it("shows the learner's chat and streams the answer to a new question", async () => {
     expect.hasAssertions();
+
     await atDesktop();
     const asked: unknown[] = [];
     worker.use(
@@ -1366,6 +1486,7 @@ describe("lesson player", () => {
 
   it("switches the assistant off once today's questions are used up", async () => {
     expect.hasAssertions();
+
     await atDesktop();
     worker.use(
       http.get("*/languages/javascript/lessons/variables", () => HttpResponse.json(lessonView())),
@@ -1386,6 +1507,7 @@ describe("lesson player", () => {
 
   it("switches the assistant off when the server refuses a question over the quota", async () => {
     expect.hasAssertions();
+
     await atDesktop();
     worker.use(
       http.get("*/languages/javascript/lessons/variables", () => HttpResponse.json(lessonView())),
@@ -1408,6 +1530,7 @@ describe("lesson player", () => {
 
   it("underlines a syntax error in a language monaco has no service of", async () => {
     expect.hasAssertions();
+
     await atDesktop();
     // C has no language service in monaco, so the underline can only come from the
     // syntax check.
@@ -1423,16 +1546,19 @@ describe("lesson player", () => {
     );
 
     await renderPlayer("variables");
+
     await expect.poll(editorText, editorLoad).toContain("int main(void)");
     expect(squiggles()).toBe(0);
 
     // A declaration with no value. No bracket, so monaco's auto-closing stays out of it.
     await page.getByRole("tabpanel", { name: "Editor" }).getByRole("code").click();
     await userEvent.keyboard("{Control>}{End}{/Control}int x = ;");
+
     await expect.poll(squiggles, editorLoad).toBeGreaterThan(0);
 
     // Giving it one clears the underline.
     await userEvent.keyboard("{ArrowLeft}1");
+
     await expect.poll(squiggles, editorLoad).toBe(0);
   }, 60_000);
 });

@@ -30,6 +30,7 @@ const post: BlogPost = {
 describe("admin blog post courses", () => {
   it("the related-courses picker offers every course, however many there are", async () => {
     expect.hasAssertions();
+
     const options: CourseOption[] = Array.from({ length: 150 }, (_, index) => ({
       id: index + 1,
       name: `Course ${index + 1}`,

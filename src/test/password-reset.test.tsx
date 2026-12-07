@@ -45,6 +45,7 @@ function acceptLink(token: string): void {
 describe("password reset", () => {
   it("a valid link signs the visitor in with the new password and takes them home", async () => {
     expect.hasAssertions();
+
     const received: ResetPasswordInput[] = [];
     acceptLink("good");
     worker.use(
@@ -58,6 +59,7 @@ describe("password reset", () => {
 
     // The six-character rule is on the field before anything is submitted.
     await expect.element(page.getByText("Не меньше 6 символов")).toBeVisible();
+
     await page.getByLabelText("Новый пароль *").fill("new-password");
     await page.getByRole("button", { name: "Сохранить пароль" }).click();
 
@@ -68,6 +70,7 @@ describe("password reset", () => {
 
   it("a refused link sends the visitor back to the request form", async () => {
     expect.hasAssertions();
+
     worker.use(
       http.get("*/password/stale/edit", () =>
         HttpResponse.json({ message: "invalid" }, { status: 404 }),
@@ -84,6 +87,7 @@ describe("password reset", () => {
 
   it("a short password is refused before it is sent", async () => {
     expect.hasAssertions();
+
     let submitted = false;
     acceptLink("short");
     worker.use(
@@ -107,6 +111,7 @@ describe("password reset", () => {
 
   it("the request form says a refused link is no longer valid", async () => {
     expect.hasAssertions();
+
     await openRequestForm("/remind_password/new?invalid=true");
 
     await expect
@@ -116,6 +121,7 @@ describe("password reset", () => {
 
   it("the request form confirms the same way for any email", async () => {
     expect.hasAssertions();
+
     const received: EmailInput[] = [];
     worker.use(
       http.post("*/remind_password", async ({ request }) => {

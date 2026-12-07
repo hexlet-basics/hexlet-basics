@@ -38,6 +38,7 @@ async function atDesktop(): Promise<void> {
 describe("language switcher", () => {
   it("links each language to the same page and query under its prefix", async () => {
     expect.hasAssertions();
+
     await atDesktop();
     await openPage("/ru/pages/about?from=mail", "ru");
 
@@ -53,6 +54,7 @@ describe("language switcher", () => {
 
   it("sends no request to the API when a language is followed", async () => {
     expect.hasAssertions();
+
     await atDesktop();
     const requested: string[] = [];
     worker.events.on("request:start", ({ request }) =>

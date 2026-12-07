@@ -14,6 +14,7 @@ import { zUserInput } from "@/client/zod.gen";
 describe("create user", () => {
   it("creates a user", async () => {
     expect.hasAssertions();
+
     let received: UserInput | null = null;
     worker.use(
       http.post("*/admin/api/users", async ({ request }) => {
@@ -52,6 +53,7 @@ describe("create user", () => {
   // own field error, and the form stays put for another try.
   it("shows a refused field of a new user at that field", async () => {
     expect.hasAssertions();
+
     worker.use(
       http.post("*/admin/api/users", () =>
         validationProblem({ email: ["has already been taken"] }),

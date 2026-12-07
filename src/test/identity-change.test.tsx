@@ -124,13 +124,16 @@ async function courseOpenedAs(
     visitor === "ada"
       ? page.getByText("Completed 33%")
       : page.getByRole("button", { name: "Try It" });
+
   await expect.element(onScreen).toBeVisible();
+
   return rendered;
 }
 
 describe("identity change", () => {
   it("a course page cached as a guest shows the learner's progress after signing in", async () => {
     expect.hasAssertions();
+
     const server = serverWith(false);
     worker.use(
       http.post("*/session", () => {
@@ -146,14 +149,17 @@ describe("identity change", () => {
     await page.getByLabelText("Email", { exact: false }).fill("ada@example.com");
     await page.getByLabelText("Password", { exact: false }).fill("correct-horse-battery");
     await page.getByRole("button", { name: "Sign In" }).click();
+
     await expect.poll(() => router.state.location.pathname).toBe("/");
 
     await router.navigate({ href: "/languages/javascript" });
+
     await expect.element(page.getByText("Completed 33%")).toBeVisible();
   }, 60_000);
 
   it("a course page cached as a guest shows the learner's progress after a Magic Link", async () => {
     expect.hasAssertions();
+
     const server = serverWith(false);
     worker.use(
       http.get("*/magic_links/good", () => {
@@ -166,14 +172,17 @@ describe("identity change", () => {
     ]);
 
     await router.navigate({ href: "/magic_links/good" });
+
     await expect.poll(() => router.state.location.pathname).toBe("/");
 
     await router.navigate({ href: "/languages/javascript" });
+
     await expect.element(page.getByText("Completed 33%")).toBeVisible();
   }, 60_000);
 
   it("a course page cached as a guest shows the learner's progress after a password reset", async () => {
     expect.hasAssertions();
+
     const server = serverWith(false);
     worker.use(
       http.get("*/password/good/edit", () => new HttpResponse(null, { status: 204 })),
@@ -189,14 +198,17 @@ describe("identity change", () => {
     await router.navigate({ href: "/password/good/edit" });
     await page.getByLabelText("Password", { exact: false }).fill("new-password");
     await page.getByRole("button", { name: "Save password" }).click();
+
     await expect.poll(() => router.state.location.pathname).toBe("/");
 
     await router.navigate({ href: "/languages/javascript" });
+
     await expect.element(page.getByText("Completed 33%")).toBeVisible();
   }, 60_000);
 
   it("a course page cached as a learner shows a guest's page after signing out", async () => {
     expect.hasAssertions();
+
     const server = serverWith(true);
     worker.use(
       http.delete("*/session", () => {
@@ -210,15 +222,18 @@ describe("identity change", () => {
     await page.getByRole("button", { name: "Toggle Main Menu Visibility" }).click();
     await page.getByRole("button", { name: "Ada" }).click();
     await page.getByRole("menuitem", { name: "Sign out" }).click();
+
     await expect.poll(() => router.state.location.pathname).toBe("/");
 
     await router.navigate({ href: "/languages/javascript" });
+
     await expect.element(page.getByRole("button", { name: "Try It" })).toBeVisible();
     expect(page.getByText("Completed 33%").elements()).toHaveLength(0);
   }, 60_000);
 
   it("pointing at a lesson preloads it and starts nothing", async () => {
     expect.hasAssertions();
+
     serverWith(true);
     const starts: string[] = [];
     let preloads = 0;

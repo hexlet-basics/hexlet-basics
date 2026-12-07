@@ -13,8 +13,8 @@ min_version = "2026.11.0"
 # the same versions; move them together.
 go = "1.27.4"
 # node + pnpm: the frontend and the TypeSpec/openapi-ts tooling share the root package.json.
-node = "26.13.1"
-pnpm = "12.23.0"
+node = "26.14.0"
+pnpm = "12.26.0"
 # golangci-lint: deliberately NOT a `go tool`. It is a Go module and works that
 # way, but a tool directive means building the linter and its whole analyzer
 # tree from source (~590 lines of go.mod/go.sum, a multi-minute cold build)
@@ -82,7 +82,7 @@ vacuum = "latest"
 # easement: the package-boundary gate (easement.yml, mise run lint:arch). It reads SCIP indexes:
 # scip-go for the Go code, scip-typescript for the frontend (it type-checks against node_modules).
 # easement and schemalens are exact: their releases change the config and the baselines.
-"github:mokevnin/easement" = "0.11.1"
+"github:mokevnin/easement" = "0.11.3"
 "go:github.com/scip-code/scip-go/cmd/scip-go" = "latest"
 "npm:@sourcegraph/scip-typescript" = "latest"
 

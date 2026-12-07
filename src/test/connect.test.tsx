@@ -47,6 +47,7 @@ function openConsent(visitor: User | null = user): Promise<RenderedRoute> {
 describe("connect", () => {
   it("a guest is sent to sign in and the request id travels with them", async () => {
     expect.hasAssertions();
+
     const { router } = await openConsent(null);
 
     await expect.poll(() => router.state.location.pathname).toBe("/session/new");
@@ -57,6 +58,7 @@ describe("connect", () => {
 
   it("the consent screen shows who asks, where it returns and what it asks for", async () => {
     expect.hasAssertions();
+
     await openConsent();
 
     await expect.element(page.getByText(/Claude Code/u)).toBeVisible();
@@ -68,6 +70,7 @@ describe("connect", () => {
 
   it("a redirect that stays on this computer carries a visible warning", async () => {
     expect.hasAssertions();
+
     await openConsent();
 
     await expect.element(page.getByText(/this computer only/u)).toBeVisible();
@@ -75,6 +78,7 @@ describe("connect", () => {
 
   it("a redirect to another host carries no such warning", async () => {
     expect.hasAssertions();
+
     worker.use(
       http.get("*/api/oauth/consents/req-1", () =>
         HttpResponse.json({ ...consent, redirectHost: "app.example.com" }),
@@ -92,6 +96,7 @@ describe("connect", () => {
 
   it("approving sends the decision for that request", async () => {
     expect.hasAssertions();
+
     const approved: string[] = [];
     worker.use(
       http.post("*/api/oauth/consents/req-1/approve", () => {
@@ -109,6 +114,7 @@ describe("connect", () => {
 
   it("denying sends the refusal for that request", async () => {
     expect.hasAssertions();
+
     const denied: string[] = [];
     worker.use(
       http.post("*/api/oauth/consents/req-1/deny", () => {
@@ -125,6 +131,7 @@ describe("connect", () => {
 
   it("a request that is gone is explained instead of offered", async () => {
     expect.hasAssertions();
+
     worker.use(
       http.get("*/api/oauth/consents/stale", () =>
         HttpResponse.json({ message: "not found" }, { status: 404 }),
@@ -142,6 +149,7 @@ describe("connect", () => {
 
   it("signing in returns the visitor to the page they came from", async () => {
     expect.hasAssertions();
+
     worker.use(http.post("*/session", () => HttpResponse.json(user)));
     const { router } = await renderRoute(signInRoute, {
       initialPath: `/session/new?redirect=${encodeURIComponent("/connect?id=req-1")}`,
@@ -157,6 +165,7 @@ describe("connect", () => {
 
   it("signing in does not follow a redirect that leaves the site", async () => {
     expect.hasAssertions();
+
     worker.use(http.post("*/session", () => HttpResponse.json(user)));
     const { router } = await renderRoute(signInRoute, {
       initialPath: `/session/new?redirect=${encodeURIComponent("https://evil.example/")}`,

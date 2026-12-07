@@ -146,6 +146,7 @@ const startingViewport = { height: window.innerHeight, width: window.innerWidth 
 describe("page metadata", () => {
   it("a lesson is titled, described and linked the way legacy did it", async () => {
     expect.hasAssertions();
+
     await page.viewport(DESKTOP_VIEWPORT.width, DESKTOP_VIEWPORT.height);
     try {
       worker.use(
@@ -161,6 +162,7 @@ describe("page metadata", () => {
       await expect
         .element(page.getByText("A variable is a name bound to a value.", { exact: true }))
         .toBeVisible();
+
       const match = router.state.matches.at(-1);
       const meta = match?.meta;
       const url = `${globalThis.location.origin}/languages/javascript/lessons/variables`;
@@ -189,7 +191,9 @@ describe("page metadata", () => {
       expect(meta).not.toStrictEqual(
         expect.arrayContaining([expect.objectContaining({ property: "og:description" })]),
       );
+
       const twitterName: unknown = expect.stringMatching(/^twitter:/u);
+
       expect(meta).not.toStrictEqual(
         expect.arrayContaining([expect.objectContaining({ name: twitterName })]),
       );
@@ -206,6 +210,7 @@ describe("page metadata", () => {
 
   it("the course page carries its landing page's meta title, description and canonical", async () => {
     expect.hasAssertions();
+
     worker.use(http.get("*/languages/javascript", () => HttpResponse.json(courseView)));
 
     const { router } = await renderRoute(courseRoute, {
@@ -214,6 +219,7 @@ describe("page metadata", () => {
     });
 
     await expect.element(page.getByRole("heading", { name: "JavaScript course" })).toBeVisible();
+
     const match = router.state.matches.at(-1);
     const meta = match?.meta;
     const url = `${globalThis.location.origin}/languages/javascript`;

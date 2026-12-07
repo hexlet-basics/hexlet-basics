@@ -256,6 +256,7 @@ function variablesView(standing: Standing): CourseLessonView {
 describe("course page", () => {
   it("a learner mid-course sees the landing copy, the marked lessons, and Continue", async () => {
     expect.hasAssertions();
+
     worker.use(
       http.get("*/languages/javascript", () => HttpResponse.json(courseView(midCourse, true))),
     );
@@ -286,6 +287,7 @@ describe("course page", () => {
 
     // Continue enters the Next Lesson — started first, then navigated to.
     await page.getByRole("button", { name: "Continue Learning" }).click();
+
     await expect
       .poll(() => router.state.location.pathname)
       .toBe("/languages/javascript/lessons/variables");
@@ -294,6 +296,7 @@ describe("course page", () => {
 
   it("a finished learner is told so and offered no lesson", async () => {
     expect.hasAssertions();
+
     worker.use(
       http.get("*/languages/javascript", () => HttpResponse.json(courseView(finished, true))),
     );
@@ -309,6 +312,7 @@ describe("course page", () => {
 
   it("lays the program out by module, the first one open, and answers the landing page's questions", async () => {
     expect.hasAssertions();
+
     const view: CourseView = {
       ...courseView(midCourse),
       modules: [
@@ -339,7 +343,9 @@ describe("course page", () => {
     // Only the open module's lessons are shown; the next is folded until asked
     // for, and opening it folds the first, as legacy's accordion did.
     expect(lessonNames()).toStrictEqual(["Hello, World!", "Variables"]);
+
     await page.getByRole("button", { name: "Text" }).click();
+
     await expect.element(page.getByRole("link", { name: "Strings" })).toBeVisible();
     await expect.element(page.getByText("Working with strings.")).toBeVisible();
     await expect.poll(lessonNames).toEqual(["Strings"]);
@@ -353,6 +359,7 @@ describe("course page", () => {
 
   it("a finished learner is pointed on to the Hexlet program, tagged as a referral", async () => {
     expect.hasAssertions();
+
     const view = courseView(finished);
     view.course = {
       ...course,
@@ -365,11 +372,13 @@ describe("course page", () => {
     await expect
       .element(page.getByRole("link", { name: "Profession and employment" }))
       .toBeVisible();
+
     const href = page
       .getByRole("link", { name: "Profession and employment" })
       .element()
       .getAttribute("href");
     const url = new URL(String(href));
+
     expect(`${url.origin}${url.pathname}`).toBe("https://ru.hexlet.io/programs/js");
     expect(Object.fromEntries(url.searchParams)).toStrictEqual({
       ref: "1",
@@ -380,6 +389,7 @@ describe("course page", () => {
 
   it("a guest carrying progress sees the same page and the same action", async () => {
     expect.hasAssertions();
+
     // The same payload a signed-in learner gets: the guest's position is the
     // cookie, and the page has no reason to know the difference.
     worker.use(http.get("*/languages/javascript", () => HttpResponse.json(courseView(midCourse))));
@@ -395,6 +405,7 @@ describe("course page", () => {
     expect(page.getByLabelText("Finished").elements()).toHaveLength(1);
 
     await page.getByRole("button", { name: "Continue Learning" }).click();
+
     await expect
       .poll(() => router.state.location.pathname)
       .toBe("/languages/javascript/lessons/variables");
@@ -403,6 +414,7 @@ describe("course page", () => {
 
   it("a first-time visitor sees every lesson as a plain link and Try It", async () => {
     expect.hasAssertions();
+
     worker.use(http.get("*/languages/javascript", () => HttpResponse.json(courseView(firstVisit))));
 
     const { router, starts } = await renderCourse(null);
@@ -415,6 +427,7 @@ describe("course page", () => {
     await expect.element(page.getByRole("link", { name: "Strings" })).toBeVisible();
 
     await page.getByRole("button", { name: "Try It" }).click();
+
     await expect
       .poll(() => router.state.location.pathname)
       .toBe("/languages/javascript/lessons/hello-world");
@@ -423,6 +436,7 @@ describe("course page", () => {
 
   it("a landing page slug that is not served here is not found", async () => {
     expect.hasAssertions();
+
     worker.use(
       http.get("*/languages/javascript-en", () =>
         HttpResponse.json({ status: 404, title: "Not Found" }, { status: 404 }),
@@ -436,6 +450,7 @@ describe("course page", () => {
 
   it("an archived landing page sends the visitor on to the page it moved to", async () => {
     expect.hasAssertions();
+
     worker.use(
       http.get("*/languages/javascript-old", () =>
         HttpResponse.json({ ...courseView(firstVisit), movedTo: "javascript-ru" }),
@@ -453,11 +468,13 @@ describe("course page", () => {
 
   it("keeps the URL locale when entering the course", async () => {
     expect.hasAssertions();
+
     worker.use(http.get("*/languages/javascript", () => HttpResponse.json(courseView(firstVisit))));
 
     const { router } = await renderCourse(null, "/ru/languages/javascript");
 
     await page.getByRole("button", { name: "Начать обучение" }).click();
+
     await expect
       .poll(() => router.state.location.pathname)
       .toBe("/ru/languages/javascript/lessons/hello-world");
@@ -465,6 +482,7 @@ describe("course page", () => {
 
   it("stays on the course page when the start command fails", async () => {
     expect.hasAssertions();
+
     worker.use(http.get("*/languages/javascript", () => HttpResponse.json(courseView(firstVisit))));
 
     const { router } = await renderCourse(null);
@@ -472,6 +490,7 @@ describe("course page", () => {
     worker.use(http.post("*/lessons/:id/start", () => HttpResponse.error()));
 
     await page.getByRole("button", { name: "Try It" }).click();
+
     await expect
       .element(page.getByText("There was a network problem", { exact: false }))
       .toBeVisible();
@@ -480,6 +499,7 @@ describe("course page", () => {
 
   it("enters the lesson as it stands after the start, not as a hover cached it", async () => {
     expect.hasAssertions();
+
     // The player lays out by the viewport, so it gets the desktop one it expects.
     const startingViewport = { height: window.innerHeight, width: window.innerWidth };
     await page.viewport(DESKTOP_VIEWPORT.width, DESKTOP_VIEWPORT.height);
@@ -508,6 +528,7 @@ describe("course page", () => {
     );
 
     await page.getByRole("button", { name: "Continue Learning" }).click();
+
     await expect.poll(() => reads).toBe(1);
     expect(starts).toStrictEqual([{ id: "1002", pathname: "/languages/javascript" }]);
 
@@ -517,8 +538,11 @@ describe("course page", () => {
     await expect.element(page.getByRole("button", { name: "Continue Learning" })).toBeVisible();
 
     release(null);
+
     await expect.element(page.getByRole("heading", { name: `${COURSE}: Variables` })).toBeVisible();
+
     await page.getByRole("tab", { name: "Navigation" }).click();
+
     await expect.element(page.getByRole("link", { name: "Finished Hello, World!" })).toBeVisible();
   }, 60_000);
 });

@@ -26,10 +26,11 @@ import (
 //
 // It sits at both ogen error seams:
 //
-//   - NewError implements ogen's convenient-error method for raw errors returned
-//     by application handlers.
-//   - Write is installed with api.WithErrorHandler for request decoding,
-//     security, and response-encoding failures that occur outside a handler.
+//   - NewError implements ogen's convenient-error method: ogen sends it the
+//     errors application handlers return, and the request decoding and security
+//     failures raised before a handler runs.
+//   - Write is installed with api.WithErrorHandler for the response-encoding
+//     failures that occur after a handler.
 //
 // Classification and response construction stay here, while the wire schema and
 // JSON encoder remain generated from TypeSpec.
@@ -50,7 +51,7 @@ func NewAPIErrorHandler(
 }
 
 // NewError creates ogen's generated default response for an error returned by
-// an application handler.
+// an application handler or raised while decoding and authorising its request.
 func (h *APIErrorHandler) NewError(ctx context.Context, err error) *api.ProblemDetailsStatusCode {
 	status, problem := h.answer(ctx, nil, err)
 
@@ -62,9 +63,9 @@ func (s *Server) NewError(ctx context.Context, err error) *api.ProblemDetailsSta
 	return s.errors.NewError(ctx, err)
 }
 
-// Write writes contract-shaped errors raised before or after an application
-// handler runs. ogen's generated convenient-error encoder owns handler-returned
-// errors; this hook covers decode, security, and response-encoding errors.
+// Write writes contract-shaped errors raised after an application handler runs.
+// ogen's generated convenient-error encoder owns handler-returned, decode and
+// security errors; this hook covers response-encoding errors.
 func (h *APIErrorHandler) Write(ctx context.Context, w http.ResponseWriter, r *http.Request, err error) {
 	status, problem := h.answer(ctx, r, err)
 	h.send(ctx, w, status, problem)

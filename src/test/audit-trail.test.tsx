@@ -79,6 +79,7 @@ function open(): Promise<RenderedRoute> {
 describe("audit trail", () => {
   it("lists the records with their channel and outcome", async () => {
     expect.hasAssertions();
+
     worker.use(http.get("*/admin/audit_records", () => HttpResponse.json(trail)));
 
     await open();
@@ -100,6 +101,7 @@ describe("audit trail", () => {
 
   it("a change shows the old and new value of each field and hides a secret", async () => {
     expect.hasAssertions();
+
     worker.use(http.get("*/admin/audit_records", () => HttpResponse.json(trail)));
     await open();
 
@@ -113,6 +115,7 @@ describe("audit trail", () => {
 
   it("a read shows how many rows it touched, their ids and the Connected App", async () => {
     expect.hasAssertions();
+
     worker.use(http.get("*/admin/audit_records", () => HttpResponse.json(trail)));
     await open();
 
@@ -125,6 +128,7 @@ describe("audit trail", () => {
 
   it("applying the filters sends them with the window to the API", async () => {
     expect.hasAssertions();
+
     const queries: URLSearchParams[] = [];
     worker.use(
       http.get("*/admin/audit_records", ({ request }) => {
@@ -144,20 +148,24 @@ describe("audit trail", () => {
     await page.getByRole("button", { name: "Apply" }).click();
 
     await expect.poll(() => queries.at(-1)?.get("operation")).toBe("AdminUpdateBanner");
+
     const sent = queries.at(-1);
     const {
       from: fromParam,
       to: toParam,
       ...filters
     } = Object.fromEntries(new URLSearchParams(sent));
+
     expect(filters).toMatchObject({
       actorUserId: "7",
       channel: "mcp",
       entityId: "3",
       entityType: "Banner",
     });
+
     const from = new Date(String(fromParam));
     const to = new Date(String(toParam));
+
     // The last day picked is included: the window ends at the next midnight.
     expect(to.getTime() - from.getTime()).toBe(THIRTY_DAYS_MS);
     // The first request, before any filter, carried none.
@@ -166,6 +174,7 @@ describe("audit trail", () => {
 
   it("a window the API refuses is explained", async () => {
     expect.hasAssertions();
+
     worker.use(
       http.get("*/admin/audit_records", () =>
         validationProblem({ from: ["the period may not be longer than 92 days"] }),
@@ -179,6 +188,7 @@ describe("audit trail", () => {
 
   it("a caller without audit.read is told so", async () => {
     expect.hasAssertions();
+
     worker.use(
       http.get("*/admin/audit_records", () =>
         HttpResponse.json({ status: 403, title: "Forbidden" }, { status: 403 }),
@@ -192,6 +202,7 @@ describe("audit trail", () => {
 
   it("the menu offers the audit trail only to a holder of audit.read", async () => {
     expect.hasAssertions();
+
     worker.use(
       http.get("*/admin/audit_records", () => HttpResponse.json(trail)),
       http.get("*/admin/capabilities", () => HttpResponse.json({ held: ["audit.read"] })),
@@ -204,6 +215,7 @@ describe("audit trail", () => {
 
   it("the menu does not offer the audit trail to an administrator without the grant", async () => {
     expect.hasAssertions();
+
     worker.use(
       http.get("*/admin/audit_records", () => HttpResponse.json(trail)),
       http.get("*/admin/capabilities", () => HttpResponse.json({ held: [] })),

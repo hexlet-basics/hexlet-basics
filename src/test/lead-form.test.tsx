@@ -74,6 +74,7 @@ async function submitTelegram(handle: string): Promise<void> {
 describe("lead form", () => {
   it("a lead carries the first visit and the Metrika client id, then returns home", async () => {
     expect.hasAssertions();
+
     const received: LeadInput[] = [];
     acceptLeads(received);
     cookies.set("first_visit", JSON.stringify(firstVisit), { path: "/" });
@@ -95,11 +96,14 @@ describe("lead form", () => {
 
   it("a lead from a browser with no first visit still goes out, and returns to where it came from", async () => {
     expect.hasAssertions();
+
     const received: LeadInput[] = [];
     acceptLeads(received);
 
     const { router } = await openForm("/ru/leads/new?from=%2Fru%2Flanguages%2Fpython");
+
     await expect.element(page.getByRole("link", { name: "Вернуться" })).toBeVisible();
+
     await submitTelegram("@dora");
 
     await expect.poll(() => received).toHaveLength(1);
@@ -109,6 +113,7 @@ describe("lead form", () => {
 
   it("a refused lead says to check the form and stays on the page", async () => {
     expect.hasAssertions();
+
     worker.use(
       http.post("*/leads", () => HttpResponse.json({ message: "invalid" }, { status: 422 })),
     );
@@ -122,6 +127,7 @@ describe("lead form", () => {
 
   it("a visitor is sent to sign in first", async () => {
     expect.hasAssertions();
+
     const { router } = await renderRoute(newLeadRoute, {
       initialPath: "/ru/leads/new",
       path: "/{-$locale}/leads/new",

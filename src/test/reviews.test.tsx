@@ -66,6 +66,7 @@ function review(overrides: Partial<Review>): Review {
 describe("reviews", () => {
   it("the reviews page lists the reviews the API returns, with a pager", async () => {
     expect.hasAssertions();
+
     const list: ReviewPage = {
       items: [review({}), review({ body: "Great course", fullName: "John Doe", id: 2 })],
       page: 1,
@@ -94,6 +95,7 @@ describe("reviews", () => {
 
     // The route's head: legacy title behind the site name, and its Twitter card.
     const meta = router.state.matches.at(-1)?.meta;
+
     expect(meta).toContainEqual({ title: "CodeBasics | Reviews" });
     expect(meta).toContainEqual({ content: "@hexlet_io", name: "twitter:site" });
     // The canonical is the list itself, whatever page the visitor is on.
@@ -105,6 +107,7 @@ describe("reviews", () => {
 
   it("a page in the URL is the page asked of the API", async () => {
     expect.hasAssertions();
+
     let asked: string | null = null;
     worker.use(
       http.get("*/api/reviews", ({ request }) => {
@@ -134,6 +137,7 @@ describe("reviews", () => {
 
   it("the pager keeps the URL's locale prefix", async () => {
     expect.hasAssertions();
+
     const list: ReviewPage = { items: [review({})], page: 1, perPage: 20, total: 21 };
     worker.use(http.get("*/api/reviews", () => HttpResponse.json(list)));
 

@@ -72,6 +72,7 @@ function serveCategory(): void {
 describe("course categories", () => {
   it("the index links every category the API returns", async () => {
     expect.hasAssertions();
+
     worker.use(http.get("*/api/language_categories", () => HttpResponse.json([programming])));
 
     const { router } = await renderRoute(indexRoute, {
@@ -82,11 +83,14 @@ describe("course categories", () => {
     await expect
       .element(page.getByRole("heading", { level: 1, name: "Course categories" }))
       .toBeVisible();
+
     // The footer lists the same categories, after the page's own card.
     const category = page.getByRole("link", { name: /Programming/u }).first();
+
     await expect.element(category).toHaveAttribute("href", "/language_categories/programming");
 
     const meta = router.state.matches.at(-1)?.meta;
+
     expect(meta).toContainEqual({ title: "CodeBasics | Course categories" });
     expect(meta).toContainEqual({ content: "@hexlet_io", name: "twitter:site" });
     expect(router.state.matches.at(-1)?.links).toContainEqual({
@@ -97,6 +101,7 @@ describe("course categories", () => {
 
   it("a category shows its courses and questions, with the legacy head", async () => {
     expect.hasAssertions();
+
     serveCategory();
 
     const { router } = await renderRoute(showRoute, {
@@ -113,10 +118,13 @@ describe("course categories", () => {
     await expect.element(page.getByText("none", { exact: true })).toBeVisible();
 
     const match = router.state.matches.at(-1);
+
     expect(match?.meta).toContainEqual({
       title: "CodeBasics | Courses in the Programming category",
     });
+
     const description: unknown = expect.stringContaining("in the Programming category");
+
     expect(match?.meta).toContainEqual({
       content: description,
       name: "description",
@@ -129,6 +137,7 @@ describe("course categories", () => {
 
   it("a category that is not in this locale is not found", async () => {
     expect.hasAssertions();
+
     worker.use(
       http.get("*/api/language_categories/programming", () =>
         HttpResponse.json({ status: 404, title: "Not Found" }, { status: 404 }),

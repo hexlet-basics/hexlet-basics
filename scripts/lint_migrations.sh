@@ -15,7 +15,9 @@ fi
 base=$(git merge-base "$base_ref" HEAD)
 
 changed=$(git diff --name-status --no-renames "$base" -- 'migrations/*.sql' | awk '$1 != "A" { print $2 }')
-if [ -n "$changed" ] && ! git log --format=%B "$base..HEAD" | grep -q '^Migration-Edit: '; then
+# Not a pipe: grep -q quits at the first match, git log dies of SIGPIPE, and pipefail
+# would turn a found marker into a failure (SC2337).
+if [ -n "$changed" ] && ! grep -q '^Migration-Edit: ' < <(git log --format=%B "$base..HEAD"); then
   echo "an existing migration changed or was removed (shipped migrations are immutable):" >&2
   echo "$changed" >&2
   echo "add a 'Migration-Edit: <why>' line to the commit message if that is intended" >&2

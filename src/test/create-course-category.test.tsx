@@ -13,6 +13,7 @@ import { zCourseCategoryInput } from "@/client/zod.gen";
 describe("create course category", () => {
   it("creates a course category", async () => {
     expect.hasAssertions();
+
     let received: CourseCategoryInput | null = null;
     worker.use(
       http.post("*/admin/course_categories", async ({ request }) => {

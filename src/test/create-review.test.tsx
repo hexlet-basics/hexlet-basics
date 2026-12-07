@@ -14,6 +14,7 @@ import { zReviewInput } from "@/client/zod.gen";
 describe("create review", () => {
   it("creates a review", async () => {
     expect.hasAssertions();
+
     let received: ReviewInput | null = null;
     worker.use(
       http.post("*/admin/reviews", async ({ request }) => {

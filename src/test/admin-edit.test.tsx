@@ -47,6 +47,7 @@ function openCategory(): Promise<RenderedRoute> {
 describe("admin edit", () => {
   it("a role's permissions are shown by resource and saved as the admin ticked them", async () => {
     expect.hasAssertions();
+
     const received: RolePermissionsInput[] = [];
     worker.use(
       http.get("*/admin/management/roles/5", () => HttpResponse.json(role)),
@@ -75,8 +76,11 @@ describe("admin edit", () => {
 
     // The role reads blog posts and may not create them yet.
     const read = page.getByRole("checkbox", { name: "blog_posts.read" });
+
     await expect.element(read).toBeChecked();
+
     const create = page.getByRole("checkbox", { name: "blog_posts.create" });
+
     await expect.element(create).not.toBeChecked();
 
     await create.click();
@@ -85,6 +89,7 @@ describe("admin edit", () => {
     await save.click();
 
     const confirmation = page.getByText("Record updated");
+
     await expect.element(confirmation).toBeVisible();
     expect(received[0]?.grants).toStrictEqual(["blog_posts.create"]);
   }, 60_000);
@@ -103,6 +108,7 @@ describe("admin edit", () => {
 
   it("an admin adds a question to a category's FAQ", async () => {
     expect.hasAssertions();
+
     let created: unknown = null;
     worker.use(
       http.get("*/admin/course_categories/7", () => HttpResponse.json(category)),
@@ -116,6 +122,7 @@ describe("admin edit", () => {
     await openCategory();
 
     const existing = page.getByLabelText("Question").first();
+
     await expect.element(existing).toHaveValue("Is it free?");
 
     const question = page.getByLabelText("Question").last();
@@ -126,12 +133,14 @@ describe("admin edit", () => {
     await create.click();
 
     const confirmation = page.getByText("Record created");
+
     await expect.element(confirmation).toBeVisible();
     expect(created).toStrictEqual({ answer: "Because.", question: "Why?" });
   }, 60_000);
 
   it("an admin edits a question and is told it was saved", async () => {
     expect.hasAssertions();
+
     let updated: unknown = null;
     worker.use(
       http.get("*/admin/course_categories/7", () => HttpResponse.json(category)),
@@ -150,12 +159,14 @@ describe("admin edit", () => {
     await save.click();
 
     const confirmation = page.getByText("Record updated");
+
     await expect.element(confirmation).toBeVisible();
     expect(updated).toStrictEqual({ answer: "Always.", question: "Is it free?" });
   }, 60_000);
 
   it("an admin deletes a question after confirming", async () => {
     expect.hasAssertions();
+
     let deleted = false;
     worker.use(
       http.get("*/admin/course_categories/7", () => HttpResponse.json(category)),
@@ -174,6 +185,7 @@ describe("admin edit", () => {
     await confirm.click();
 
     const confirmation = page.getByText("Record deleted");
+
     await expect.element(confirmation).toBeVisible();
     expect(deleted).toBe(true);
   }, 60_000);

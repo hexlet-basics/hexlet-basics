@@ -31,7 +31,7 @@ type Invoker interface {
 	// UnsortedLeadsCreateForms invokes UnsortedLeads_createForms operation.
 	//
 	// POST /api/v4/leads/unsorted/forms
-	UnsortedLeadsCreateForms(ctx context.Context, request []UnsortedFormCreateItem) (UnsortedLeadsCreateFormsRes, error)
+	UnsortedLeadsCreateForms(ctx context.Context, request []UnsortedFormCreateItem, params UnsortedLeadsCreateFormsParams) (UnsortedLeadsCreateFormsRes, error)
 }
 
 // Client implements OAS client.
@@ -78,12 +78,12 @@ func (c *Client) requestURL(ctx context.Context) *url.URL {
 // UnsortedLeadsCreateForms invokes UnsortedLeads_createForms operation.
 //
 // POST /api/v4/leads/unsorted/forms
-func (c *Client) UnsortedLeadsCreateForms(ctx context.Context, request []UnsortedFormCreateItem) (UnsortedLeadsCreateFormsRes, error) {
-	res, err := c.sendUnsortedLeadsCreateForms(ctx, request)
+func (c *Client) UnsortedLeadsCreateForms(ctx context.Context, request []UnsortedFormCreateItem, params UnsortedLeadsCreateFormsParams) (UnsortedLeadsCreateFormsRes, error) {
+	res, err := c.sendUnsortedLeadsCreateForms(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendUnsortedLeadsCreateForms(ctx context.Context, request []UnsortedFormCreateItem) (res UnsortedLeadsCreateFormsRes, err error) {
+func (c *Client) sendUnsortedLeadsCreateForms(ctx context.Context, request []UnsortedFormCreateItem, params UnsortedLeadsCreateFormsParams) (res UnsortedLeadsCreateFormsRes, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("UnsortedLeads_createForms"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -131,6 +131,20 @@ func (c *Client) sendUnsortedLeadsCreateForms(ctx context.Context, request []Uns
 	}
 	if err := encodeUnsortedLeadsCreateFormsRequest(request, r); err != nil {
 		return res, errors.Wrap(err, "encode request")
+	}
+
+	stage = "EncodeHeaderParams"
+	h := uri.NewHeaderEncoder(r.Header)
+	{
+		cfg := uri.HeaderParameterEncodingConfig{
+			Name:    "Accept",
+			Explode: false,
+		}
+		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+			return params.Accept.EncodeURI(e)
+		}); err != nil {
+			return res, errors.Wrap(err, "encode header")
+		}
 	}
 
 	{

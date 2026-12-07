@@ -53,6 +53,7 @@ const openBanners = (): ReturnType<typeof renderRoute> =>
 describe("admin list", () => {
   it("asks the server for the next page when the pager moves", async () => {
     expect.hasAssertions();
+
     const requested: URLSearchParams[] = [];
     worker.use(
       http.get("*/admin/banners", ({ request }) => {
@@ -81,6 +82,7 @@ describe("admin list", () => {
 
   it("asks before deleting a row, then removes it and refreshes the list", async () => {
     expect.hasAssertions();
+
     let rows = [banner(1, "Spring sale"), banner(2, "Autumn sale")];
     let listed = 0;
     worker.use(
@@ -95,11 +97,14 @@ describe("admin list", () => {
     );
 
     await openBanners();
+
     await expect.element(page.getByRole("cell", { name: "Spring sale" })).toBeVisible();
 
     await page.getByRole("button", { name: "Delete" }).first().click();
+
     // The confirmation names what is about to go.
     await expect.element(page.getByRole("dialog").getByText("Spring sale")).toBeVisible();
+
     await page.getByRole("dialog").getByRole("button", { name: "Delete" }).click();
 
     await expect.element(page.getByText("Record deleted")).toBeVisible();
@@ -110,6 +115,7 @@ describe("admin list", () => {
 
   it("sends the typed term as q and starts again from the first page", async () => {
     expect.hasAssertions();
+
     const requested: URLSearchParams[] = [];
     worker.use(
       http.get("*/admin/banners", ({ request }) => {
@@ -120,9 +126,12 @@ describe("admin list", () => {
     );
 
     await openBanners();
+
     await expect.element(page.getByRole("cell", { name: "Anything" })).toBeVisible();
     expect(requested[0]?.has("q")).toBe(false);
+
     await page.getByRole("button", { name: "2" }).click();
+
     await expect.poll(() => requested.at(-1)?.get("page")).toBe("2");
 
     await page.getByPlaceholder("Search…").fill("sale");
@@ -134,6 +143,7 @@ describe("admin list", () => {
 
   it("shows only the edit link on a list whose rows cannot be deleted", async () => {
     expect.hasAssertions();
+
     const learner: UserCrud = {
       admin: false,
       email: "learner@example.com",

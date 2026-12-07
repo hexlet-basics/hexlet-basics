@@ -88,6 +88,7 @@ function openMy(dashboard: MyDashboard, visitor: User | null = user): Promise<Re
 describe("my", () => {
   it("a guest is sent to sign in first", async () => {
     expect.hasAssertions();
+
     const { router } = await openMy({ finished: [], started: [] }, null);
 
     await expect.poll(() => router.state.location.pathname).toBe("/session/new");
@@ -95,6 +96,7 @@ describe("my", () => {
 
   it("the dashboard shows courses in progress with where to resume, and finished ones", async () => {
     expect.hasAssertions();
+
     await openMy({
       finished: [dashboardCourse(2, catalogItem(2, "python", "Python"), "finished")],
       started: [dashboardCourse(1, catalogItem(1, "javascript", "JavaScript"), "started")],
@@ -107,6 +109,7 @@ describe("my", () => {
 
   it("a learner with no courses sees an empty state under both headings", async () => {
     expect.hasAssertions();
+
     await openMy({ finished: [], started: [] });
 
     await expect.element(page.getByText("Empty").first()).toBeVisible();

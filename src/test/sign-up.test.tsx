@@ -29,6 +29,7 @@ async function signUp(): Promise<void> {
 describe("sign up", () => {
   it("returns a new account to the lesson it signed up from, read afresh", async () => {
     expect.hasAssertions();
+
     const { router, queryClient } = await renderSignUp("/languages/javascript/lessons/variables");
     // What the guest's visit left in the cache: the lesson as a guest saw it.
     const lessonKey = getCourseLessonQueryKey({
@@ -50,8 +51,10 @@ describe("sign up", () => {
     "drops the redirect %s, which would leave the site",
     async (hostile) => {
       expect.hasAssertions();
+
       const { router } = await renderSignUp(hostile);
       await signUp();
+
       await expect.poll(() => router.state.location.href).toBe("/");
     },
     60_000,
@@ -59,6 +62,7 @@ describe("sign up", () => {
 
   it("shows a refused email at its field instead of as a toast", async () => {
     expect.hasAssertions();
+
     worker.use(
       http.post("*/users", () => validationProblem({ email: ["has already been taken"] })),
     );

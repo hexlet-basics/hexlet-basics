@@ -107,7 +107,9 @@ func (c *Client) CreateLead(ctx context.Context, event events.LeadCreated) error
 
 	body := []generated.UnsortedFormCreateItem{c.payload.build(event)}
 
-	_, err := c.api.UnsortedLeadsCreateForms(ctx, body)
+	// An empty Accept is not sent: amoCRM picks hal+json for success and json for errors,
+	// and the generated decoder takes both.
+	_, err := c.api.UnsortedLeadsCreateForms(ctx, body, generated.UnsortedLeadsCreateFormsParams{})
 	if err != nil {
 		return classifyRequestError(err)
 	}

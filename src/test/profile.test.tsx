@@ -38,6 +38,7 @@ function openProfile(visitor: User | null = user): Promise<RenderedRoute> {
 describe("profile", () => {
   it("a guest is sent to sign in first", async () => {
     expect.hasAssertions();
+
     const { router } = await openProfile(null);
 
     await expect.poll(() => router.state.location.pathname).toBe("/session/new");
@@ -45,6 +46,7 @@ describe("profile", () => {
 
   it("the profile saves the edited names", async () => {
     expect.hasAssertions();
+
     const received: ProfileInput[] = [];
     worker.use(
       http.patch("*/api/account/profile", async ({ request }) => {
@@ -57,6 +59,7 @@ describe("profile", () => {
     await openProfile();
 
     await expect.element(page.getByLabelText("First name")).toHaveValue("Dora");
+
     await page.getByLabelText("Last name").fill("Explorer");
     await page.getByRole("button", { name: "Save" }).click();
 
@@ -66,6 +69,7 @@ describe("profile", () => {
 
   it("a name the API would refuse is refused before it is sent", async () => {
     expect.hasAssertions();
+
     let submitted = false;
     worker.use(
       http.patch("*/api/account/profile", () => {
@@ -86,6 +90,7 @@ describe("profile", () => {
 
   it("deleting the account, once confirmed, signs out and goes home", async () => {
     expect.hasAssertions();
+
     let deleted = false;
     worker.use(
       http.delete("*/api/account/profile", () => {

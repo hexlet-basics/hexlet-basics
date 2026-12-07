@@ -20,7 +20,14 @@ import (
 type paginationContractHandler struct {
 	api.UnimplementedHandler
 
-	calls int
+	// errors answers the decode failures: ogen sends those through NewError,
+	// which UnimplementedHandler leaves as an empty response. Set by newPaginationRouter.
+	errors *APIErrorHandler
+	calls  int
+}
+
+func (h *paginationContractHandler) NewError(ctx context.Context, err error) *api.ProblemDetailsStatusCode {
+	return h.errors.NewError(ctx, err)
 }
 
 func (h *paginationContractHandler) ListPublicReviews(_ context.Context, params api.ListPublicReviewsParams) (*api.ReviewPage, error) {
@@ -35,13 +42,14 @@ func (h *paginationContractHandler) ListPublicReviews(_ context.Context, params 
 	}, nil
 }
 
-func newPaginationRouter(t *testing.T, handler api.Handler) http.Handler {
+func newPaginationRouter(t *testing.T, handler *paginationContractHandler) http.Handler {
 	t.Helper()
 
 	translator, err := localization.New()
 	require.NoError(t, err)
 
 	errorHandler := NewAPIErrorHandler(translator, slog.New(slog.DiscardHandler))
+	handler.errors = errorHandler
 	server, err := api.NewServer(
 		handler,
 		nil,
@@ -69,6 +77,7 @@ func TestPaginationContractRejectsInvalidQuery(t *testing.T) {
 		t.Run(path, func(t *testing.T) {
 			handler := &paginationContractHandler{
 				UnimplementedHandler: api.UnimplementedHandler{},
+				errors:               nil,
 				calls:                0,
 			}
 			router := newPaginationRouter(t, handler)
@@ -86,6 +95,7 @@ func TestPaginationContractErrorUsesRequestLocale(t *testing.T) {
 	t.Parallel()
 	router := newPaginationRouter(t, &paginationContractHandler{
 		UnimplementedHandler: api.UnimplementedHandler{},
+		errors:               nil,
 		calls:                0,
 	})
 	req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/api/reviews?page=0", nil)
@@ -106,6 +116,7 @@ func TestRouterErrorsUseRequestLocale(t *testing.T) {
 	t.Parallel()
 	router := newPaginationRouter(t, &paginationContractHandler{
 		UnimplementedHandler: api.UnimplementedHandler{},
+		errors:               nil,
 		calls:                0,
 	})
 	tests := []struct {
@@ -171,6 +182,7 @@ func TestPaginationContractAcceptsBoundsAndResolvesDefaults(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			handler := &paginationContractHandler{
 				UnimplementedHandler: api.UnimplementedHandler{},
+				errors:               nil,
 				calls:                0,
 			}
 			router := newPaginationRouter(t, handler)

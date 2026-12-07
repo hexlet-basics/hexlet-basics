@@ -41,6 +41,7 @@ function openRequestForm(initialPath = "/magic_links/new"): Promise<RenderedRout
 describe("magic link", () => {
   it("a followed link signs the visitor in and takes them home", async () => {
     expect.hasAssertions();
+
     worker.use(http.get("*/magic_links/good", () => HttpResponse.json(user)));
 
     const { router, queryClient } = await openLink("good");
@@ -51,6 +52,7 @@ describe("magic link", () => {
 
   it("a refused link sends the visitor back to the request form", async () => {
     expect.hasAssertions();
+
     worker.use(
       http.get("*/magic_links/stale", () =>
         HttpResponse.json({ message: "invalid" }, { status: 404 }),
@@ -68,6 +70,7 @@ describe("magic link", () => {
 
   it("the request form says a refused link is no longer valid", async () => {
     expect.hasAssertions();
+
     await openRequestForm("/magic_links/new?invalid=true");
 
     await expect
@@ -77,6 +80,7 @@ describe("magic link", () => {
 
   it("the request form confirms the same way for any email", async () => {
     expect.hasAssertions();
+
     const received: EmailInput[] = [];
     worker.use(
       http.post("*/magic_links", async ({ request }) => {
