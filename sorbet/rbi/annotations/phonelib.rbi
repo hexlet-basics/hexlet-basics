@@ -34,10 +34,10 @@ module Phonelib
     sig { returns(T.nilable(String)) }
     def area_code; end
 
-    sig { params(formatted: T::Boolean).returns(String) }
+    sig { params(formatted: T::Boolean).returns(T.nilable(String)) }
     def national(formatted = true); end
 
-    sig { returns(String) }
+    sig { returns(T.nilable(String)) }
     def country_code; end
   end
 end
