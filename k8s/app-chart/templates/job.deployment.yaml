@@ -43,7 +43,7 @@ spec:
               memory: "300Mi"
               cpu: "10m"
             limits:
-              memory: '800Mi'
+              memory: '1Gi'
           command: ["bin/jobs"]
           volumeMounts:
             - mountPath: /tmp/hexlet-basics

@@ -23,11 +23,24 @@ class DockerExerciseClient < DockerExerciseClientInterface
     system("rm -rf #{repo_dest(lang_name)}")
     system("mkdir -p #{repo_dest(lang_name)}")
 
+    container_name = "exercises-#{lang_name}"
+    # ensure не срабатывает, когда под убивают по OOM, а контейнер живёт в docker ноды и переживает под.
+    remove_container(container_name)
+
     # FIXME docker in docker volume
-    run_command!("docker run --name exercises-#{lang_name} -v #{repo_dest(lang_name)}:/out #{image_name(lang_name)}")
-    run_command!("docker cp exercises-#{lang_name}:/exercises-#{lang_name} /tmp/hexletbasics/")
-    system("docker rm exercises-#{lang_name}")
+    begin
+      run_command!("docker run --name #{container_name} -v #{repo_dest(lang_name)}:/out #{image_name(lang_name)}")
+      run_command!("docker cp #{container_name}:/exercises-#{lang_name} /tmp/hexletbasics/")
+    ensure
+      remove_container(container_name)
+    end
   end
+
+  sig { params(container_name: String).void }
+  def self.remove_container(container_name)
+    system("docker rm -f #{container_name} > /dev/null 2>&1")
+  end
+  private_class_method :remove_container
 
   sig { override.params(created_code_file_path: String, exercise_file_path: String, full_image_name: String, path_to_code: String).returns([ String, T.untyped ]) }
   def self.run_exercise(created_code_file_path:, exercise_file_path:, full_image_name:, path_to_code:)
