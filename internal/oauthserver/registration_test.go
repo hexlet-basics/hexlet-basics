@@ -307,20 +307,23 @@ func TestRefusedAttemptsSpendTheRateLimitToo(t *testing.T) {
 	assert.Equal(t, http.StatusTooManyRequests, res.StatusCode, "probing with bad requests must not be free")
 }
 
-func TestPrivateHopsInAForwardingChainDoNotChooseTheBucket(t *testing.T) {
+func TestAddressesACallerPrependsDoNotChooseTheBucket(t *testing.T) {
 	o := testsupport.NewOAuth(t)
-	// Behind the ingress the chain ends with the real peer; private addresses a
-	// caller prepends are skipped by the client-IP middleware and cannot mint a
-	// fresh budget.
+	// Behind the ALB the chain ends with the real peer; whatever a caller writes
+	// to its left is skipped by the client-IP middleware and cannot mint a fresh
+	// budget. The peer is a routable address: the documentation ranges count as
+	// private there.
+	const peer = "8.8.4.4"
+
 	for i := range 10 {
 		res := o.Register(request(nil), func(r *http.Request) {
-			r.Header.Set("X-Forwarded-For", fmt.Sprintf("10.9.9.%d, 203.0.113.70", i))
+			r.Header.Set("X-Forwarded-For", fmt.Sprintf("9.9.9.%d, 10.9.9.%d, %s", i, i, peer))
 		})
 		require.Equal(t, http.StatusCreated, res.StatusCode)
 	}
 
 	res := o.Register(request(nil), func(r *http.Request) {
-		r.Header.Set("X-Forwarded-For", "10.8.8.8, 203.0.113.70")
+		r.Header.Set("X-Forwarded-For", "1.1.1.1, 10.8.8.8, "+peer)
 	})
 
 	assert.Equal(t, http.StatusTooManyRequests, res.StatusCode)

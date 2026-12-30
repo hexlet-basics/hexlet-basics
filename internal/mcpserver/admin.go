@@ -625,7 +625,7 @@ func buildRequest(ctx context.Context, op *operation, args map[string]json.RawMe
 	req.AddCookie(&http.Cookie{Name: sessionCookie, Value: cookiePlaceholder})
 	// What an Audit Record keeps of the caller: the MCP client's user agent, and
 	// the address and request id the proxy and client sent with the /mcp request.
-	for _, h := range []string{"User-Agent", "X-Forwarded-For", "X-Real-IP", "X-Request-ID"} {
+	for _, h := range []string{"User-Agent", "X-Forwarded-For", "CF-Connecting-IP", "X-Request-ID"} {
 		if v := forwarded.Get(h); v != "" {
 			req.Header.Set(h, v)
 		}

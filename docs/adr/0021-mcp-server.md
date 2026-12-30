@@ -285,7 +285,8 @@ bearer, which is that id encrypted). That id is a random string and the column
 was reserved as `bigint`, so migration `audit_records_token_id_text` changes
 `audit_records.token_id` to text and `audit.Source.TokenID` to `*string`
 (nothing had ever written it). The request's user agent, `X-Forwarded-For`,
-`X-Real-IP` and `X-Request-ID` are copied from the `/mcp` request to the
+`CF-Connecting-IP` (`X-Real-IP` until the client-IP middleware moved to
+realclientip-go) and `X-Request-ID` are copied from the `/mcp` request to the
 synthesized one, so a record keeps the client's agent and address as an HTTP
 record does.
 

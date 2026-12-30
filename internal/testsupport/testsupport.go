@@ -578,7 +578,7 @@ type inProcessDoer struct {
 	guest string
 	// locale is the Accept-Language a browser would send.
 	locale string
-	// realIP is the client address the ingress would forward.
+	// realIP is the client address Cloudflare would forward (CF-Connecting-IP).
 	realIP string
 	// requestID and agent are what a client or proxy would send; empty leaves
 	// the header to the default.
@@ -603,7 +603,7 @@ func (d *inProcessDoer) Do(r *http.Request) (*http.Response, error) {
 		r.Header.Set("Accept-Language", d.locale)
 	}
 	if d.realIP != "" {
-		r.Header.Set("X-Real-IP", d.realIP)
+		r.Header.Set("CF-Connecting-IP", d.realIP)
 	}
 	if d.requestID != "" {
 		r.Header.Set("X-Request-ID", d.requestID)

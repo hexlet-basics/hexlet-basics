@@ -24,7 +24,6 @@ require (
 	github.com/go-faster/jx v1.2.0
 	github.com/go-git/go-git/v5 v5.19.3
 	github.com/go-jose/go-jose/v4 v4.1.9
-	github.com/go-pkgz/rest v1.24.0
 	github.com/go-playground/validator/v10 v10.30.6
 	github.com/go-testfixtures/testfixtures/v3 v3.19.0
 	github.com/golang-jwt/jwt/v5 v5.3.1
@@ -43,6 +42,7 @@ require (
 	github.com/oklog/ulid/v2 v2.1.2
 	github.com/openai/openai-go/v3 v3.108.0
 	github.com/peterldowns/pgtestdb v0.1.1
+	github.com/realclientip/realclientip-go v1.0.0
 	github.com/riverqueue/river v0.51.2
 	github.com/riverqueue/river/riverdriver/riverdatabasesql v0.51.2
 	github.com/riverqueue/river/rivertype v0.51.2

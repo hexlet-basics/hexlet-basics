@@ -526,7 +526,7 @@ func (o *OAuth) Register(body any, mutate ...func(*http.Request)) *http.Response
 // FromAddress makes a request come from a client address, as the ingress would
 // forward it.
 func FromAddress(ip string) func(*http.Request) {
-	return func(r *http.Request) { r.Header.Set("X-Real-IP", ip) }
+	return func(r *http.Request) { r.Header.Set("CF-Connecting-IP", ip) }
 }
 
 // Refresh presents a refresh token at /oauth/token as a client and returns the

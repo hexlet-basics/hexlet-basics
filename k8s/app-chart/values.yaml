@@ -51,8 +51,9 @@ goEnv:
   # whose TLS certificate covers it.
   OAUTH_ISSUER: https://code-basics.com
   # Anonymous client registration (POST /oauth/register): attempts per client
-  # address per window, counted in memory per api replica. The address is the
-  # first public one in X-Forwarded-For (see the ingress note below).
+  # address per window, counted in memory per api replica. The address is
+  # CF-Connecting-IP, else the rightmost non-private one in X-Forwarded-For
+  # (see the ingress note below).
   OAUTH_REGISTRATION_LIMIT: "10"
   OAUTH_REGISTRATION_WINDOW: 1h
   # Months of Audit Records kept (ADR-0020). The worker's partition maintenance
@@ -108,11 +109,13 @@ ingress:
   # openid-configuration documents to the Go API (ADR-0022); /connect and
   # /account/connected_apps stay on web. Hosts without `full` get only /.
   #
-  # X-Forwarded-For: the registration rate limit (and lead attribution) takes
-  # the client address from this header (handlers.WithClientIP, realip), so the
-  # proxy in front of the pods must set it from the real peer address and never
-  # pass a client-supplied value through. Yandex Cloud ALB adds the connecting
-  # address to the header it forwards; the chart has no ALB setting for it, and
+  # Client address: the registration rate limit (and lead attribution) takes
+  # CF-Connecting-IP, else the rightmost non-private address of X-Forwarded-For
+  # (handlers.WithClientIP, realclientip-go), so the proxy in front of the pods
+  # must append the real peer address to X-Forwarded-For, and the origin should
+  # answer only through Cloudflare, whose CF-Connecting-IP is trusted. Yandex
+  # Cloud ALB adds the connecting address to the header it forwards; the chart
+  # has no ALB setting for it, and
   # it could not be verified from the repository: confirm on the live ALB (send
   # a request with a forged X-Forwarded-For and read what the api pod receives)
   # before OAUTH_ENABLED goes on. The api pods must also stay reachable only
